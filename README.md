@@ -1,0 +1,66 @@
+# NEXUS 特徵矩陣檢視器 / NEXUS Matrix Viewer
+
+以 TypeScript 開發的單機形態特徵矩陣檢視器。沒有後端、執行期套件、CDN、遙測或資料上傳。
+
+## 直接使用
+
+1. 下載或複製 [dist/nex-viewer.html](./dist/nex-viewer.html)，直接雙擊，以桌面 Edge、Chrome 或 Firefox 開啟。
+2. 選擇本機 `.nex`／`.nexus` 檔案；也可選其他副檔名的 UTF-8 NEXUS 文字檔。
+3. 匯入後物種與特徵預設全選。可透過搜尋及勾選縮小範圍；兩個清單的「全選／Select all」均不受搜尋條件限制，「全選搜尋結果／Select results」則只選取符合搜尋的項目。特徵亦支援 `1,3,7-10` 編號／區間輸入，再按「選取編號」取代特徵選取。
+4. 按「套用選取」更新矩陣。搜尋不會取消既有勾選；尚未套用時，匯出仍使用上一次套用的選取。
+5. 用「轉置」對調物種與特徵方向；按「匯出 HTML」或「匯出 Markdown」下載目前結果。
+
+只有建置原始碼時才需要 Node.js；執行已建置的 HTML 不需要安裝環境或啟動伺服器，亦不需要網路。重新整理會清除已載入的資料與選取。
+
+### 語言 / Language
+
+啟動時依瀏覽器偏好語言順序選擇第一個支援語言：`zh`／`zh-*` 使用正體中文，`en`／`en-*` 使用英文；沒有符合者使用英文。原始物種名、特徵名與狀態說明不翻譯。若要改變介面語言，調整瀏覽器偏好後重新開啟頁面。
+
+Open [dist/nex-viewer.html](./dist/nex-viewer.html) directly in a desktop browser. Choose a local NEXUS file, search/select taxa and characters, then **Apply selection**. **Transpose** swaps the axes. Export the applied selection as standalone HTML or GFM Markdown. Everything works offline; source names and descriptions remain unchanged. The UI follows browser language preferences (Traditional Chinese or English; English fallback).
+
+## 資料解讀
+
+- 支援單一 `DATA` 或 `TAXA` + `CHARACTERS` 矩陣，`DATATYPE=STANDARD` 單字元離散形態狀態。
+- 支援 sequential 與 `INTERLEAVE`，後續交錯段可具名或依首段順序省略名稱。交錯段每個物種的片段長度必須一致；無法唯一判讀時會報錯。
+- 依 `SYMBOLS` 的順序對應 `STATELABELS`，以原始 1-based 特徵編號顯示。
+- 支援引號、`''`、巢狀註解、未加引號名稱的底線轉空白、多態 `(01)`、不確定 `{01}`、自訂 `MISSING`／`GAP` 及 `MATCHCHAR`。
+- MATCHCHAR 先於篩選解析，參照 TAXLABELS 第一個物種；沒有 TAXLABELS 時參照 MATRIX 第一個物種。
+- 預設 `SYMBOLS="01"`、`MISSING=?`、產品預設 `GAP=-`；沒有明示 MATCHCHAR 就不啟用。介面可展開有效 FORMAT 與預設值。
+- 缺少名稱或狀態說明會警告並顯示對應提示；無效狀態、長度不符、重複物種或不支援的解碼設定會阻止新檔案套用，保留舊資料。
+- 略過的分析區塊會列入警告；**不套用** PAUP 指令、權重、排除設定，也不執行系統發育分析。
+- 不支援多矩陣、連續資料、分子序列、TOKENS、EQUATE、RESPECTCASE=YES、來源 TRANSPOSE、CHARSTATELABELS 或 ELIMINATE；其他未支援的矩陣解碼設定也會明確拒絕。
+
+淡綠底色只區分**同一個特徵內的完整狀態**；`(01)` 與 `(10)` 同組，但與 `{01}` 不同組。配色使用完整資料建立，篩選與轉置不改變顏色；不代表狀態大小、優劣或跨特徵的對應。缺失與不適用的生物學意義仍應查閱原始論文。
+
+HTML 匯出包含內嵌樣式與完整矩陣，只有選用的主題偵測腳本，不依賴 JavaScript 讀取內容；Markdown 使用 GFM 表格，不保留底色。兩種格式都會跳脫來源文字，將來源換行呈現為 `<br>`，不執行來源 HTML。
+
+## 開發與驗證
+
+需求：Node.js 24 或更新版本、npm。
+
+```powershell
+npm ci
+npm test
+npm run build
+npm run test:e2e
+```
+
+- `npm test`：NEXUS 解析、現有範例逐格核對、語系、篩選編號、配色分組、HTML 跳脫及實際 GFM 解析測試。
+- `npm run build`：先執行嚴格 TypeScript 檢查，再以 esbuild（WASM 版）封裝為單一 [dist/nex-viewer.html](./dist/nex-viewer.html)。
+- `npm run test:e2e`：使用獨立的 headless Edge 測試程序與離線瀏覽器 context，不使用或修改日常瀏覽器設定。驗證雙語操作、下載、錯誤保留舊資料、UTF-8、鍵盤操作、兩種主題的對比、捲動固定標頭與效能門檻。
+- 已安裝 Chrome 而非 Edge 時，可在 PowerShell 設定 `$env:BROWSER_CHANNEL='chrome'`；自訂相容 Chromium 可設定 `$env:BROWSER_EXECUTABLE='C:\path\to\browser.exe'`。
+- 瀏覽器測試會產生 [test-results/](./test-results/) 中的下載結果、截圖與效能紀錄；這些測試輸出不納入版本控制。
+- 若環境的 npm 鏡像回傳 remote 套件網址，而本機設定 `allow-remote=none`，需先依組織規定取得安裝許可；不要修改全域安全設定。本專案不包含安裝腳本。
+
+效能測試以 200 物種 × 200 特徵、100 字狀態說明執行五次；斷言至少四次符合規格中的首次檢視 5 秒、套用／轉置 2 秒及匯出 5 秒門檻。大型畫面透過 CSS 延後螢幕外資料列的排版，但 DOM 與匯出仍保留全部資料。
+
+本次自動瀏覽器驗證使用 Windows 上的 Edge；Chrome、Firefox 及各瀏覽器前一穩定版本仍需在對應環境驗收，不將單一引擎測試結果視為完整跨瀏覽器認證。
+
+## 原始碼
+
+- [src/nexus.ts](./src/nexus.ts)：具來源位置的詞法解析、語法驗證與完整狀態模型。
+- [src/i18n.ts](./src/i18n.ts)：雙語文字與語系判定。
+- [src/matrix.ts](./src/matrix.ts)：欄列投影、狀態文字、穩定分組及安全匯出。
+- [src/app.ts](./src/app.ts)：本機匯入、待套用選取及介面事件。
+- [src/styles.css](./src/styles.css)：離線雙主題樣式、綠色狀態底色及表格排版。
+- [spec.md](./spec.md)：完整需求與驗收標準。

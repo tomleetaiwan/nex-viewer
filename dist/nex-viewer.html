@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Matrix Viewer</title><script>(() => {
+  const param = new URLSearchParams(window.location.search).get("scoutTheme");
+  const theme =
+    param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", theme);
+})();</script>
+<style id="app-styles">:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #166534;
+  --cp-accent-hover: #14532d;
+  --cp-accent-soft: rgba(22, 101, 52, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(22, 101, 52, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #86efac;
+  --cp-accent-hover: #4ade80;
+  --cp-accent-soft: rgba(134, 239, 172, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(134, 239, 172, 0.12);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 15px/1.6 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+button, input { font: inherit; }
+button, .file-button { border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: 8px 14px; background: var(--cp-surface); color: var(--cp-text); cursor: pointer; }
+button:hover, .file-button:hover { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+button:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
+.primary, .file-button { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); font-weight: 600; }
+.primary:hover, .file-button:hover { background: var(--cp-accent-hover); color: var(--cp-accent-fg); }
+:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+input[type="search"], input[type="text"] { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--cp-border-strong); border-radius: .625rem; color: var(--cp-text); background: var(--cp-surface); }
+input[type="checkbox"] { accent-color: var(--cp-accent); width: 17px; height: 17px; flex-shrink: 0; }
+.shell { max-width: 1800px; margin: auto; padding: 24px 32px 32px; }
+.topline, .toolbar, .section-head, .stats, .actions, .masthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topline { justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--cp-border); }
+.brand { letter-spacing: .22em; font-weight: 750; color: var(--cp-accent); }
+.masthead { justify-content: space-between; padding: 24px 0 20px; align-items: flex-start; }
+h1 { margin: 0 0 4px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.025em; line-height: 1.25; }
+h2 { font-size: 17px; margin: 0; } h3 { font-size: 15px; margin: 0; }
+p { margin: 8px 0; } .muted, .subtitle { color: var(--cp-text-muted); } .subtitle { margin: 8px 0 0; }
+.file-picker { position: relative; display: inline-flex; align-items: center; }
+.file-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-picker:focus-within .file-button { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
+.file-picker:has(input:disabled) { opacity: .5; pointer-events: none; }
+.card { border: 1px solid var(--cp-border); border-radius: 16px; background: var(--cp-surface); }
+.summary { padding: 16px 20px; margin-bottom: 20px; }
+.stats { gap: 28px; } .stat { border-left: 2px solid var(--cp-accent); padding-left: 12px; }
+.stat strong { font-size: 24px; line-height: 1; } .stat span { color: var(--cp-text-muted); margin-left: 8px; }
+.filename { font-weight: 600; word-break: break-word; flex: 1; }
+details { margin-top: 12px; } summary { cursor: pointer; color: var(--cp-text-muted); }
+code { font: 12px/1.7 Consolas, "Courier New", Courier, monospace; overflow-wrap: anywhere; }
+.diagnostics { max-height: 220px; overflow: auto; font-size: 13px; padding-left: 24px; }
+.workspace { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 20px; align-items: start; }
+.sidebar { padding: 16px; }
+.section-head { justify-content: space-between; margin-bottom: 12px; }
+.filter + .filter { border-top: 1px solid var(--cp-border); margin-top: 20px; padding-top: 16px; }
+.filter > label, .range label { display: block; font-size: 13px; color: var(--cp-text-muted); margin: 8px 0 4px; }
+.small { font-size: 12px; color: var(--cp-text-muted); }
+.actions { gap: 4px; margin: 8px 0; }
+.actions button { padding: 4px 7px; font-size: 12px; }
+.list { max-height: 220px; overflow: auto; border: 1px solid var(--cp-border); border-radius: .625rem; }
+.choice { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; font-size: 13px; overflow-wrap: anywhere; }
+.choice:hover { background: var(--cp-surface-soft); } .choice input { margin-top: 3px; }
+.range { margin-top: 12px; } .range button { margin-top: 8px; font-size: 13px; }
+.apply-area { border-top: 1px solid var(--cp-border); margin-top: 16px; padding-top: 16px; }
+#apply { width: 100%; } #pending { color: var(--cp-accent); font-size: 12px; margin-bottom: 8px; }
+.matrix-card { min-width: 0; overflow: hidden; }
+.toolbar { padding: 16px; justify-content: space-between; border-bottom: 1px solid var(--cp-border); }
+.toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+.exports { display: flex; gap: 8px; flex-wrap: wrap; } .exports button { font-size: 13px; }
+.table-wrap { overflow: auto; max-height: 70vh; position: relative; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+th, td { padding: 12px; min-width: 200px; max-width: 360px; border-right: 1px solid var(--cp-border); border-bottom: 1px solid var(--cp-border); vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+th { background: var(--cp-surface-soft); font-weight: 600; }
+thead th { position: sticky; top: 0; z-index: 2; }
+tbody th { position: sticky; left: 0; z-index: 1; min-width: 220px; }
+thead th:first-child { position: sticky; left: 0; z-index: 3; min-width: 220px; }
+td { color: var(--cp-text); }
+/* Keep the full accessible table, but defer off-screen row layout in the viewer. */
+.shell table, .shell thead, .shell tbody { display: block; }
+.shell tr { display: flex; }
+.shell th, .shell td { display: block; flex: 0 0 240px; min-width: 240px; max-width: 240px; }
+.shell thead { position: sticky; top: 0; z-index: 3; }
+.shell tbody tr { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+.legend { padding: 12px 16px; font-size: 12px; color: var(--cp-text-muted); border-top: 1px solid var(--cp-border); margin: 0; }
+.empty { padding: 64px 24px; text-align: center; color: var(--cp-text-muted); }
+.empty-mark { font-size: 36px; color: var(--cp-accent); letter-spacing: .15em; margin-bottom: 16px; }
+#message:not(:empty) { border-left: 3px solid var(--cp-success); padding: 8px 12px; margin-bottom: 16px; background: var(--cp-surface); overflow-wrap: anywhere; white-space: pre-line; }
+#message.error { border-left-color: var(--cp-danger); }
+[hidden] { display: none !important; }
+.export main { padding: 24px; } .export .table-wrap { max-height: none; }
+.export p { overflow-wrap: anywhere; }
+@media (max-width: 1000px) { .shell { padding: 16px; } .workspace { grid-template-columns: 270px minmax(0,1fr); } .toolbar { align-items: flex-start; } }
+@media (max-width: 720px) { .workspace { grid-template-columns: 1fr; } .list { max-height: 160px; } }
+@media print { .table-wrap { max-height: none; overflow: visible; } th { position: static !important; } body { background: var(--cp-surface); } }
+</style><style id="state-colors"></style></head>
+<body><div id="app"></div><script>"use strict";(()=>{var j=class extends Error{diagnostic;constructor(t){super(`${t.code}: ${t.detail}`),this.name="NexusError",this.diagnostic=t}};function u(e,t="",n,a={}){throw new j({code:e,detail:t,location:n,...a})}function ke(e){let t=e.replace(/^\uFEFF/,"").replace(/\r\n?/g,`
+`),n=[],a=0,r=1,s=1,d=()=>{let i=t[a++];return i===`
+`?(r++,s=1):s++,i};for(;a<t.length;){let i=t[a];if(/\s/.test(i)){d();continue}let h={line:r,column:s};if(i==="["){let o=1;for(d();a<t.length&&o;){let c=d();c==="["&&o++,c==="]"&&o--}o&&u("unclosedComment","",h);continue}if(i==="'"||i==='"'){let o=d(),c="",p=!1;for(;a<t.length;){let f=d();if(f!==o){c+=f;continue}if(o==="'"&&t[a]==="'"){c+=d();continue}p=!0;break}p||u("unclosedQuote","",h),n.push({...h,value:c,quoted:!0,endLine:r})}else if(";=,(){}".includes(i))n.push({...h,value:d(),quoted:!1,endLine:r});else{let o="";for(;a<t.length&&!/[\s[\];=,(){}'"]/.test(t[a]);)o+=d();o||u("syntax",i,h),n.push({...h,value:o,quoted:!1,endLine:r})}}return n}function Me(e){(!e[0]||e[0].value.toUpperCase()!=="#NEXUS"||e[0].quoted)&&u("header");let t=[],n=1;for(;n<e.length;){let a=e[n++],r=e[n++];(a.quoted||a.value.toUpperCase()!=="BEGIN"||!r||e[n++]?.value!==";")&&u("syntax","BEGIN \u2026;",a);let s={name:r.value.toUpperCase(),commands:[],token:a},d=!1;for(;n<e.length;){let i=e[n++];i.quoted&&u("syntax",i.value,i);let h=[];for(;n<e.length&&(e[n].quoted||e[n].value!==";");)h.push(e[n++]);n>=e.length&&u("syntax",";",i),n++;let o=i.value.toUpperCase();if(o==="END"||o==="ENDBLOCK"){h.length&&u("syntax",o,i),d=!0;break}s.commands.push({name:o,token:i,args:h})}d||u("syntax","END;",a),t.push(s)}return t}function D(e,t){let n=e.commands.filter(a=>a.name===t);return n.length>1&&u("duplicate",t,n[1].token),n[0]}function de(e){let t=new Map,n=e?.args??[];for(let a=0;a<n.length;){let r=n[a++],s=r.value.toUpperCase();(r.quoted||!/^[A-Z]+$/.test(s))&&u("syntax",r.value,r);let d;n[a]?.value==="="&&(a++,d=n[a++],(!d||!d.quoted&&"=;,(){}".includes(d.value))&&u("syntax",s,r)),t.has(s)&&u("duplicate",s,r),t.set(s,{token:r,value:d})}return t}function ce(e){let t={};for(let[n,a]of de(D(e,"DIMENSIONS"))){if(n==="NEWTAXA"&&!a.value)continue;n!=="NTAX"&&n!=="NCHAR"&&u("unsupported",n,a.token);let r=Number(a.value?.value);(!/^\d+$/.test(a.value?.value??"")||!Number.isSafeInteger(r)||r<=0)&&u("dimension",n,a.token),t[n==="NTAX"?"ntax":"nchar"]=r}return t}function Re(e){let t=de(e),n=new Set(["DATATYPE","SYMBOLS","MISSING","GAP","MATCHCHAR","INTERLEAVE","RESPECTCASE"]);for(let[c,{token:p}]of t)n.has(c)||u("unsupported",c,p);let a=(c,p)=>{let f=t.get(c);return f&&!f.value&&u("syntax",`${c}=`,f.token),f?.value?.value??p},r=c=>{let p=t.get(c);if(!p)return!1;let f=p.value?.value.toUpperCase()??"YES";return f!=="YES"&&f!=="NO"&&u("syntax",c,p.token),f==="YES"};a("DATATYPE","STANDARD")?.toUpperCase()!=="STANDARD"&&u("unsupported","DATATYPE",e?.token),r("RESPECTCASE")&&u("unsupported","RESPECTCASE",t.get("RESPECTCASE")?.token);let s=[...a("SYMBOLS","01").replace(/\s/g,"")].map(c=>c.toUpperCase()),d=a("MISSING","?"),i=a("GAP","-"),h=a("MATCHCHAR"),o=[...s,d.toUpperCase(),i.toUpperCase(),...h?[h.toUpperCase()]:[]];return(!s.length||o.some(c=>[...c].length!==1||/[\s[\];=,(){}'"]/.test(c))||new Set(o).size!==o.length)&&u("symbol","FORMAT",e?.token),{datatype:"STANDARD",symbols:s,missing:d,gap:i,matchchar:h,interleave:r("INTERLEAVE"),defaults:["DATATYPE","SYMBOLS","MISSING","GAP"].filter(c=>!t.has(c))}}var F=e=>e.quoted?e.value:e.value.replace(/_/g," ");function Z(e){return(e?.args??[]).map(t=>{!t.quoted&&/^[=,(){};]$/.test(t.value)&&u("labels",t.value,t);let n=F(t);return n.length||u("labels","",t),n})}function Ne(e,t,n,a=0){let r=e.flatMap(i=>(i.quoted&&u("symbol",i.value,i,{taxon:n}),[...i.value].map((h,o)=>({...i,value:h,column:i.column+o})))),s=[],d=i=>i.toUpperCase();for(let i=0;i<r.length;i++){let h=r[i],o=h.value,c=d(o),p={taxon:n,character:a+s.length+1};if(o==="("||o==="{"){let f=o==="("?")":"}",v=[],$=[];for(;++i<r.length&&r[i].value!==f;){let x=d(r[i].value);t.symbols.includes(x)||u("group",r[i].value,r[i],p),v.push(x),$.push(r[i].value)}(i>=r.length||!v.length)&&u("group",o,h,p),s.push({token:h,state:{kind:o==="("?"polymorphic":"uncertain",code:o+$.join("")+f,symbols:v}})}else t.matchchar&&c===d(t.matchchar)?s.push({token:h,state:"match"}):c===d(t.missing)?s.push({token:h,state:{kind:"missing",code:o,symbols:[]}}):c===d(t.gap)?s.push({token:h,state:{kind:"gap",code:o,symbols:[]}}):t.symbols.includes(c)?s.push({token:h,state:{kind:"single",code:o,symbols:[c]}}):u("symbol",o,h,p)}return s}function De(e,t,n,a,r){let s=[],d;for(let o of e.args)(!d||d.endLine!==o.line)&&s.push([]),s[s.length-1].push(o),d=o;let i=new Map,h=(o,c,p,f)=>{(!o||r.length&&!r.includes(o))&&u("taxa",o,p),!f&&i.has(o)&&u("duplicate",o,p);let v=i.get(o)??[],$=Ne(c,t,o,v.length);$.length||u("length",o,p,{taxon:o}),i.set(o,[...v,...$]),v.length+$.length>a&&u("length",`${v.length+$.length} / ${a}`,p,{taxon:o})};if(t.interleave){(!s.length||s.length%n!==0)&&u("ambiguous","INTERLEAVE",e.token);let o=[];for(let c=0;c<s.length;c+=n){let p=s.slice(c,c+n),f=c===0||p.every(x=>i.has(F(x[0])));if(c>0){let x=p.some(A=>i.has(F(A[0]))),C=A=>!A.quoted&&[...A.value].every(I=>[...t.symbols,t.missing.toUpperCase(),t.gap.toUpperCase(),t.matchchar?.toUpperCase()].includes(I.toUpperCase()));(x&&!f||f&&p.every(A=>C(A[0])))&&u("ambiguous","INTERLEAVE",p[0][0])}let v=new Set,$=[];p.forEach((x,C)=>{let A=f?F(x[0]):o[C];v.has(A)&&u("duplicate",A,x[0]),v.add(A),c===0&&o.push(A);let I=i.get(A)?.length??0;h(A,f?x.slice(1):x,x[0],c>0),$.push(i.get(A).length-I)}),new Set($).size!==1&&u("ambiguous","INTERLEAVE",p[0][0])}}else{let o=e.args;for(let c=0;c<o.length;){let p=o[c++],f=F(p),v=[],$=0;for(;c<o.length&&$<a;){let x=o[c++];if(x.quoted&&u("length",`${$} / ${a}`,x,{taxon:f}),v.push(x),x.value==="("||x.value==="{"){let C=x.value==="("?")":"}";for(;c<o.length&&o[c].value!==C;)v.push(o[c++]);c>=o.length&&u("group",x.value,x,{taxon:f,character:$+1}),v.push(o[c++]),$++}else $+=[...x.value].length}h(f,v,p,!1)}}i.size!==n&&u("taxa",`${i.size} / ${n}`,e.token);for(let[o,c]of i)c.length!==a&&u("length",`${c.length} / ${a}`,c[0]?.token??e.token,{taxon:o});return i}function J(e){return`${e.kind}:${[...new Set(e.symbols)].sort().join("")}`}function ue(e,t=""){let n=Me(ke(e)),a=n.filter(m=>m.name==="DATA"||m.name==="CHARACTERS");a.length!==1&&u(a.length>1?"multiple":"syntax","MATRIX",a[1]?.token);let r=a[0],s=n.filter(m=>m.name==="TAXA");s.length>1&&u("multiple","TAXA",s[1].token);let d=s[0];for(let m of[r,...d?[d]:[]]){let y=m.name==="TAXA"?["DIMENSIONS","TAXLABELS","TITLE"]:["DIMENSIONS","FORMAT","TAXLABELS","CHARLABELS","STATELABELS","MATRIX","TITLE"];for(let L of m.commands)y.includes(L.name)||u("unsupported",L.name,L.token)}let i=ce(r),h=d?ce(d):{};i.ntax&&h.ntax&&i.ntax!==h.ntax&&u("dimension","NTAX",r.token);let o=D(r,"TAXLABELS"),c=d&&D(d,"TAXLABELS");o&&c&&u("duplicate","TAXLABELS",o.token);let p=Z(o??c);new Set(p).size!==p.length&&u("duplicate","TAXLABELS",(o??c)?.token);let f=i.ntax??h.ntax??(p.length||void 0),v=i.nchar;(!f||!v)&&u("dimension","NTAX / NCHAR",r.token),p.length&&p.length!==f&&u("taxa","NTAX / TAXLABELS",r.token);let $=Re(D(r,"FORMAT")),x=Z(D(r,"CHARLABELS"));x.length>v&&u("labels","CHARLABELS / NCHAR",r.token);let C=Array.from({length:v},(m,y)=>({id:y+1,name:x[y],labels:new Map})),A=D(r,"STATELABELS"),I=new Set,H=[],se=()=>{H.length||u("labels","STATELABELS",A?.token);let m=H[0],y=Number(m.value);(m.quoted||!/^\d+$/.test(m.value)||!Number.isSafeInteger(y)||y<1||y>v||I.has(y))&&u("labels",m.value,m),I.add(y);let L=Z({name:"STATELABELS",token:m,args:H.slice(1)});L.length>$.symbols.length&&u("labels","STATELABELS / SYMBOLS",m,{character:y}),L.forEach((Y,q)=>C[y-1].labels.set($.symbols[q],Y)),H=[]};for(let m of A?.args??[])!m.quoted&&m.value===","?se():H.push(m);H.length&&se();let oe=D(r,"MATRIX");oe||u("syntax","MATRIX",r.token);let K=De(oe,$,f,v,p),W=p.length?p:[...K.keys()],Le=K.get(W[0]),P=[],ie=new Set,Ce=W.map(m=>K.get(m).map((y,L)=>{let Y=Le[L];y.state==="match"&&Y.state==="match"&&u("match",$.matchchar,y.token,{taxon:m,character:L+1});let q=y.state==="match"?Y.state:y.state;q==="match"&&u("match","",y.token);for(let Q of q.symbols){let le=`${L}:${Q}`;!C[L].labels.has(Q)&&!ie.has(le)&&(ie.add(le),P.push({code:"unlabelled",detail:Q,location:y.token,taxon:m,character:L+1}))}return q}));for(let m of C)m.name||P.push({code:"unnamed",detail:"",character:m.id});let _=[...new Set(n.filter(m=>![r,d].includes(m)).map(m=>m.name))];return _.length&&P.push({code:"ignored",detail:_.join(", ")}),{filename:t,taxa:W.map((m,y)=>({id:y,name:m})),characters:C,matrix:Ce,format:$,warnings:P,ignoredBlocks:_}}var Ie={title:"NEXUS Matrix Viewer",subtitle:"Morphological characters, in perspective.",open:"Open NEXUS file",choose:"Choose a local .nex or .nexus file",intro:"Compare taxa and characters. Your data stays on this device.",ready:"Open a NEXUS file to begin.",loading:"Reading and validating\u2026",loaded:"Loaded {file}",failed:"Could not import {file}.",retained:"Still showing {file}.",noData:"No dataset is loaded.",source:"Source",taxa:"Taxa",characters:"Characters",taxon:"Taxon",character:"Character (original number and name)",selected:"{selected} / {total} selected",findTaxa:"Search taxa",findCharacters:"Search character names",search:"Search",results:"{count} results",selectAll:"Select all",allResults:"Select results",noResults:"Deselect results",clear:"Clear all",range:"Character numbers",rangeHint:"e.g. 1,3,7-10",useRange:"Select numbers",invalidRange:"Enter valid numbers or ascending ranges between 1 and {max}.",apply:"Apply selection",pending:"Unapplied changes \u2014 the table and exports still use the last applied selection.",applied:"Selection applied.",transpose:"Transpose",direction:"Orientation",defaultDirection:"Characters \xD7 Taxa",transposedDirection:"Taxa \xD7 Characters",exportHtml:"Export HTML",exportMd:"Export Markdown",exported:"Downloaded {file}.",exportFailed:"Export failed. Please try again or choose a smaller selection.",empty:"Select at least one taxon and one character, then apply the selection.",matrix:"Character matrix",matrixCount:"{taxa} taxa \xB7 {characters} characters",selection:"Selection",warnings:"Warnings",noWarnings:"No warnings.",format:"Effective FORMAT",defaults:"Defaults used",none:"None",ignored:"Ignored blocks",raw:"Showing the original MATRIX. Analysis weights, exclusions and commands are not applied.",unnamed:"Unnamed character",unlabelled:"State description not provided",missing:"Missing",gap:"Gap / not applicable",polymorphic:"Polymorphic",uncertain:"Uncertain",legend:"Shading distinguishes complete states within one character only. It does not imply magnitude, quality or correspondence across characters. Refer to the original paper for the biological meaning of missing and gap / not applicable states.",line:"Line",column:"column",number:"Character",error:"Error",fileEncoding:"The file must be valid UTF-8.",fileRead:"The file could not be read.",unexpected:"An unexpected processing error occurred.",unavailable:"No matching items.",count:"Selected / total",working:"Updating matrix\u2026"},He={title:"NEXUS \u7279\u5FB5\u77E9\u9663\u6AA2\u8996\u5668",subtitle:"\u4EE5\u6E05\u6670\u7684\u8996\u89D2\uFF0C\u6BD4\u8F03\u5F62\u614B\u7279\u5FB5\u3002",open:"\u958B\u555F NEXUS \u6A94\u6848",choose:"\u9078\u64C7\u672C\u6A5F .nex \u6216 .nexus \u6A94\u6848",intro:"\u9078\u53D6\u7269\u7A2E\u8207\u7279\u5FB5\u9032\u884C\u6BD4\u8F03\uFF0C\u8CC7\u6599\u53EA\u7559\u5728\u60A8\u7684\u88DD\u7F6E\u3002",ready:"\u958B\u555F NEXUS \u6A94\u6848\u4EE5\u958B\u59CB\u4F7F\u7528\u3002",loading:"\u6B63\u5728\u8B80\u53D6\u8207\u9A57\u8B49\u2026",loaded:"\u5DF2\u8F09\u5165 {file}",failed:"\u7121\u6CD5\u532F\u5165 {file}\u3002",retained:"\u76EE\u524D\u4ECD\u986F\u793A {file}\u3002",noData:"\u5C1A\u672A\u8F09\u5165\u8CC7\u6599\u3002",source:"\u4F86\u6E90",taxa:"\u7269\u7A2E",characters:"\u7279\u5FB5",taxon:"\u7269\u7A2E",character:"\u7279\u5FB5\uFF08\u539F\u59CB\u7DE8\u865F\u8207\u540D\u7A31\uFF09",selected:"\u5DF2\u9078 {selected} / {total}",findTaxa:"\u641C\u5C0B\u7269\u7A2E\u540D\u7A31",findCharacters:"\u641C\u5C0B\u7279\u5FB5\u540D\u7A31",search:"\u641C\u5C0B",results:"{count} \u7B46\u641C\u5C0B\u7D50\u679C",selectAll:"\u5168\u9078",allResults:"\u5168\u9078\u641C\u5C0B\u7D50\u679C",noResults:"\u53D6\u6D88\u641C\u5C0B\u7D50\u679C\u9078\u53D6",clear:"\u6E05\u9664\u5168\u90E8\u9078\u53D6",range:"\u7279\u5FB5\u7DE8\u865F",rangeHint:"\u4F8B\u5982 1,3,7-10",useRange:"\u9078\u53D6\u7DE8\u865F",invalidRange:"\u8ACB\u8F38\u5165 1 \u81F3 {max} \u7684\u6709\u6548\u7DE8\u865F\u6216\u905E\u589E\u5340\u9593\u3002",apply:"\u5957\u7528\u9078\u53D6",pending:"\u6709\u5F85\u5957\u7528\u8B8A\u66F4 \u2014 \u77E9\u9663\u8207\u532F\u51FA\u4ECD\u4F7F\u7528\u4E0A\u6B21\u5957\u7528\u7684\u9078\u53D6\u3002",applied:"\u5DF2\u5957\u7528\u9078\u53D6\u3002",transpose:"\u8F49\u7F6E",direction:"\u65B9\u5411",defaultDirection:"\u7279\u5FB5 \xD7 \u7269\u7A2E",transposedDirection:"\u7269\u7A2E \xD7 \u7279\u5FB5",exportHtml:"\u532F\u51FA HTML",exportMd:"\u532F\u51FA Markdown",exported:"\u5DF2\u4E0B\u8F09 {file}\u3002",exportFailed:"\u532F\u51FA\u5931\u6557\uFF0C\u8ACB\u91CD\u8A66\u6216\u7E2E\u5C0F\u9078\u53D6\u7BC4\u570D\u3002",empty:"\u8ACB\u81F3\u5C11\u9078\u53D6\u4E00\u500B\u7269\u7A2E\u8207\u4E00\u500B\u7279\u5FB5\uFF0C\u518D\u5957\u7528\u9078\u53D6\u3002",matrix:"\u7279\u5FB5\u77E9\u9663",matrixCount:"{taxa} \u500B\u7269\u7A2E \xB7 {characters} \u500B\u7279\u5FB5",selection:"\u9078\u53D6\u689D\u4EF6",warnings:"\u8B66\u544A",noWarnings:"\u6C92\u6709\u8B66\u544A\u3002",format:"\u6709\u6548 FORMAT",defaults:"\u63A1\u7528\u7684\u9810\u8A2D\u503C",none:"\u7121",ignored:"\u7565\u904E\u7684\u5340\u584A",raw:"\u986F\u793A\u539F\u59CB MATRIX\uFF1B\u4E0D\u5957\u7528\u5206\u6790\u6B0A\u91CD\u3001\u6392\u9664\u8A2D\u5B9A\u6216\u5206\u6790\u6307\u4EE4\u3002",unnamed:"\u672A\u547D\u540D\u7279\u5FB5",unlabelled:"\u672A\u63D0\u4F9B\u72C0\u614B\u8AAA\u660E",missing:"\u7F3A\u5931\u503C",gap:"\u9593\u9699/\u4E0D\u9069\u7528",polymorphic:"\u591A\u614B",uncertain:"\u4E0D\u78BA\u5B9A",legend:"\u5E95\u8272\u50C5\u5340\u5206\u540C\u4E00\u7279\u5FB5\u5167\u7684\u5B8C\u6574\u72C0\u614B\uFF0C\u4E0D\u8868\u793A\u5927\u5C0F\u6216\u512A\u52A3\uFF0C\u4E5F\u4E0D\u4EE3\u8868\u8DE8\u7279\u5FB5\u5C0D\u61C9\uFF1B\u7F3A\u5931\u8207\u9593\u9699\uFF0F\u4E0D\u9069\u7528\u7684\u751F\u7269\u5B78\u610F\u7FA9\u9808\u53C3\u8003\u539F\u59CB\u8AD6\u6587\u3002",line:"\u884C",column:"\u6B04",number:"\u7279\u5FB5",error:"\u932F\u8AA4",fileEncoding:"\u6A94\u6848\u5FC5\u9808\u4F7F\u7528\u6709\u6548\u7684 UTF-8 \u7DE8\u78BC\u3002",fileRead:"\u7121\u6CD5\u8B80\u53D6\u6A94\u6848\u3002",unexpected:"\u8655\u7406\u6642\u767C\u751F\u975E\u9810\u671F\u932F\u8AA4\u3002",unavailable:"\u6C92\u6709\u7B26\u5408\u7684\u9805\u76EE\u3002",count:"\u5DF2\u9078\uFF0F\u7E3D\u6578",working:"\u6B63\u5728\u66F4\u65B0\u77E9\u9663\u2026"};function pe(e,t){let n=e?.length?e:t?[t]:[];for(let a of n){if(/^zh(?:-|$)/i.test(a))return"zh-Hant";if(/^en(?:-|$)/i.test(a))return"en"}return"en"}function g(e,t,n={}){return(e==="en"?Ie:He)[t].replace(/\{(\w+)\}/g,(a,r)=>String(n[r]??`{${r}}`))}var Be={header:["Expected #NEXUS header.","\u7F3A\u5C11 #NEXUS \u6A94\u982D\u3002"],syntax:["Invalid or incomplete syntax.","\u8A9E\u6CD5\u7121\u6548\u6216\u4E0D\u5B8C\u6574\u3002"],unclosedQuote:["Unclosed quoted text.","\u5F15\u865F\u6587\u5B57\u672A\u9589\u5408\u3002"],unclosedComment:["Unclosed comment.","\u8A3B\u89E3\u672A\u9589\u5408\u3002"],unsupported:["Unsupported setting or command.","\u4E0D\u652F\u63F4\u7684\u8A2D\u5B9A\u6216\u6307\u4EE4\u3002"],multiple:["Multiple matrices or TAXA blocks are not supported.","\u672C\u7248\u4E0D\u652F\u63F4\u591A\u77E9\u9663\u6216\u591A\u500B TAXA \u5340\u584A\u3002"],dimension:["Invalid or inconsistent dimensions.","\u8CC7\u6599\u7DAD\u5EA6\u7121\u6548\u6216\u4E0D\u4E00\u81F4\u3002"],duplicate:["Duplicate name or declaration.","\u540D\u7A31\u6216\u5BA3\u544A\u91CD\u8907\u3002"],taxa:["Taxon list and MATRIX do not agree.","\u7269\u7A2E\u6E05\u55AE\u8207 MATRIX \u4E0D\u4E00\u81F4\u3002"],length:["State count does not equal NCHAR.","\u5B8C\u6574\u72C0\u614B\u6578\u4E0D\u7B49\u65BC NCHAR\u3002"],symbol:["Invalid state symbol or FORMAT symbol configuration.","\u72C0\u614B\u7B26\u865F\u6216 FORMAT \u7B26\u865F\u8A2D\u5B9A\u7121\u6548\u3002"],group:["Invalid polymorphic or uncertain group.","\u591A\u614B\u6216\u4E0D\u78BA\u5B9A\u7FA4\u7D44\u7121\u6548\u3002"],match:["MATCHCHAR cannot reference a missing or matching reference state.","MATCHCHAR \u7684\u53C3\u7167\u4E0D\u5B58\u5728\u6216\u672C\u8EAB\u4E5F\u662F\u5339\u914D\u7B26\u865F\u3002"],labels:["Invalid labels or character index.","\u6A19\u7C64\u6216\u7279\u5FB5\u7DE8\u865F\u7121\u6548\u3002"],ambiguous:["Ambiguous or incomplete interleaved matrix.","\u4EA4\u932F\u77E9\u9663\u7684\u5206\u6BB5\u4E0D\u5B8C\u6574\u6216\u7121\u6CD5\u552F\u4E00\u5224\u8B80\u3002"],unnamed:["Unnamed character.","\u672A\u547D\u540D\u7279\u5FB5\u3002"],unlabelled:["State description not provided.","\u672A\u63D0\u4F9B\u72C0\u614B\u8AAA\u660E\u3002"],ignored:["Blocks were not applied.","\u4EE5\u4E0B\u5340\u584A\u672A\u5957\u7528\u3002"]};function B(e,t){let n=[Be[t.code][e==="en"?0:1]];return t.detail&&n.push(t.detail),t.taxon&&n.push(`${g(e,"taxon")}: ${t.taxon}`),t.character&&n.push(`${g(e,"number")}: ${t.character}`),t.location&&n.push(`${g(e,"line")} ${t.location.line}, ${g(e,"column")} ${t.location.column}`),n.join(" \xB7 ")}var me=`(() => {
+  const param = new URLSearchParams(window.location.search).get("scoutTheme");
+  const theme =
+    param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", theme);
+})();`;function z(e,t){return`${e.id}. ${e.name??g(t,"unnamed")}`}function Ue(e,t,n){let a=(r,s=r)=>`${s}\uFF1A ${t.labels.get(r)??g(n,"unlabelled")}`;return e.kind==="single"?a(e.symbols[0],e.code):e.kind==="gap"||e.kind==="missing"?`${e.code}\uFF1A ${g(n,e.kind)}`:`${e.code}\uFF1A ${g(n,e.kind)}\uFF1B${e.symbols.map(r=>a(r)).join("\uFF1B")}`}function ge(e){return e.characters.map((t,n)=>{let a=[...new Set(e.matrix.map(r=>J(r[n])))].sort();return new Map(a.map((r,s)=>[r,s]))})}function ee(e){let t=Math.max(1,...ge(e).map(n=>n.size));return`:root{${Array.from({length:t},(n,a)=>`--cp-state-${a}:color-mix(in srgb,var(--cp-success) ${8+22*a/Math.max(1,t-1)}%,var(--cp-surface));`).join("")}}`}function G(e,t,n){let a=ge(e),r=(s,d)=>{let i=e.matrix[s][d];return{text:Ue(i,e.characters[d],n),color:a[d].get(J(i))}};return t.transpose?{headers:[g(n,"taxon"),...t.characters.map(s=>z(e.characters[s],n))],rows:t.taxa.map(s=>({title:e.taxa[s].name,cells:t.characters.map(d=>r(s,d))}))}:{headers:[g(n,"character"),...t.taxa.map(s=>e.taxa[s].name)],rows:t.characters.map(s=>({title:z(e.characters[s],n),cells:t.taxa.map(d=>r(d,s))}))}}function E(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/\r\n?|\n/g,"<br>")}function U(e){return E(e).split("<br>").map(t=>t.replace(/\\/g,"\\\\").replace(/([`*_{}\[\]()#+.!~>-])/g,"\\$1").replace(/\|/g,"&#124;")).join("<br>")}function te(e){return`<table role="table" style="width:${e.headers.length*240}px;table-layout:fixed"><thead role="rowgroup"><tr role="row">${e.headers.map(t=>`<th role="columnheader" scope="col">${E(t)}</th>`).join("")}</tr></thead><tbody role="rowgroup">${e.rows.map(t=>`<tr role="row"><th role="rowheader" scope="row">${E(t.title)}</th>${t.cells.map(n=>`<td role="cell" style="background:var(--cp-state-${n.color??0})">${E(n.text)}</td>`).join("")}</tr>`).join("")}</tbody></table>`}function he(e,t){if(!e.trim())return;let n=new Set;for(let a of e.split(",")){let r=/^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(a);if(!r)throw new RangeError(e);let s=Number(r[1]),d=Number(r[2]??r[1]);if(!Number.isSafeInteger(s)||!Number.isSafeInteger(d)||s<1||d>t||s>d)throw new RangeError(e);for(let i=s;i<=d;i++)n.add(i-1)}return[...n].sort((a,r)=>a-r)}function ne(e){let t=e.format;return`DATATYPE=STANDARD SYMBOLS="${t.symbols.join("")}" MISSING=${t.missing} GAP=${t.gap}${t.matchchar?` MATCHCHAR=${t.matchchar}`:""} INTERLEAVE=${t.interleave?"YES":"NO"}`}function fe(e,t,n){return`${e.replace(/\.[^.]+$/,"").replace(/[<>:"/\\|?*\u0000-\u001f]/g,"").replace(/[. ]+$/g,"")||"nexus"}-matrix${t?"-transposed":""}.${n}`}function xe(e,t,n){return[`${g(n,"source")}: ${e.filename}`,`${g(n,"taxa")}: ${t.taxa.length} / ${e.taxa.length}; ${g(n,"characters")}: ${t.characters.length} / ${e.characters.length}`,`${g(n,"direction")}: ${g(n,t.transpose?"transposedDirection":"defaultDirection")}`,`${g(n,"format")}: ${ne(e)}`,`${g(n,"defaults")}: ${e.format.defaults.join(", ")||g(n,"none")}`,g(n,"raw")]}function be(e,t,n,a){let r=e.warnings.map(s=>B(n,s));return`<!doctype html><html lang="${n}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${E(g(n,"title"))}</title><script>${me}<\/script><style>${a}
+${ee(e)}</style></head>
+<body class="export"><main><h1>${E(g(n,"title"))}</h1>${xe(e,t,n).map(s=>`<p>${E(s)}</p>`).join("")}
+<h2>${E(g(n,"warnings"))}</h2><ul>${(r.length?r:[g(n,"noWarnings")]).map(s=>`<li>${E(s)}</li>`).join("")}</ul>
+<p>${E(g(n,"legend"))}</p><div class="table-wrap" tabindex="0" role="region" aria-label="${E(g(n,"matrix"))}">${te(G(e,t,n))}</div></main></body></html>`}function ve(e,t,n){let a=G(e,t,n),r=s=>`| ${s.map(U).join(" | ")} |`;return[`# ${U(g(n,"title"))}`,"",...xe(e,t,n).map(U),"",`## ${U(g(n,"warnings"))}`,"",...e.warnings.length?e.warnings.map(s=>`- ${U(B(n,s))}`):[g(n,"noWarnings")],"",U(g(n,"legend")),"",r(a.headers),`| ${a.headers.map(()=>"---").join(" | ")} |`,...a.rows.map(s=>r([s.title,...s.cells.map(d=>d.text)])),""].join(`
+`)}var k=pe(navigator.languages,navigator.language);document.documentElement.lang=k;document.title=g(k,"title");var l=(e,t)=>g(k,e,t);function b(e){let t=document.getElementById(e);if(!t)throw new Error(`Missing element: ${e}`);return t}function w(e){let t=b(e);if(!(t instanceof HTMLInputElement))throw new Error(`Expected input: ${e}`);return t}var T,N=new Set,M=new Set,S={taxa:[],characters:[],transpose:!1},ae=!1,$e=0,ye=e=>`<section class="filter">
+  <div class="section-head"><h3>${l(e)}</h3><span class="small" id="${e}-count"></span></div>
+  <label for="${e}-search">${l(e==="taxa"?"findTaxa":"findCharacters")}</label>
+  <input id="${e}-search" type="search" disabled>
+  <p class="small" id="${e}-results" aria-live="polite"></p>
+  <div class="actions">
+    <button data-filter="${e}" data-action="select-all" disabled>${l("selectAll")}</button>
+    <button data-filter="${e}" data-action="all" disabled>${l("allResults")}</button>
+    <button data-filter="${e}" data-action="none" disabled>${l("noResults")}</button>
+    <button data-filter="${e}" data-action="clear" disabled>${l("clear")}</button>
+  </div>
+  <div class="list" id="${e}-list" role="group" aria-label="${l(e)}"></div>
+  ${e==="characters"?`<div class="range">
+    <label for="range">${l("range")}</label>
+    <input id="range" type="text" placeholder="${l("rangeHint")}" aria-describedby="range-error" disabled>
+    <button id="use-range" disabled>${l("useRange")}</button>
+    <p id="range-error" role="alert" class="small"></p>
+  </div>`:""}
+</section>`;b("app").innerHTML=`<div class="shell">
+  <header class="topline"><span class="brand">NEXUS / MATRIX</span></header>
+  <div class="masthead">
+    <div><h1>${l("title")}</h1><p class="subtitle">${l("subtitle")}</p></div>
+    <div class="file-picker"><label class="file-button" for="file">${l("open")}</label><input id="file" type="file" aria-label="${l("choose")}"></div>
+  </div>
+  <div id="message" role="status" aria-live="polite">${l("ready")}</div>
+  <section id="summary" class="summary card" hidden></section>
+  <div class="workspace">
+    <aside class="card sidebar" aria-label="${l("selection")}">
+      <div class="section-head"><h2>${l("selection")}</h2><span class="small">${l("count")}</span></div>
+      ${ye("taxa")}${ye("characters")}
+      <div class="apply-area"><p id="pending" hidden>${l("pending")}</p><button class="primary" id="apply" disabled>${l("apply")}</button></div>
+    </aside>
+    <section class="card matrix-card" aria-label="${l("matrix")}">
+      <div class="toolbar">
+        <div><h2>${l("matrix")}</h2><span class="small" id="matrix-count">${l("noData")}</span></div>
+        <label><input type="checkbox" id="transpose" disabled>${l("transpose")}</label>
+        <div class="exports"><button id="export-html" disabled>${l("exportHtml")}</button><button id="export-md" disabled>${l("exportMd")}</button></div>
+      </div>
+      <div id="table" class="table-wrap" tabindex="0" role="region" aria-label="${l("matrix")}">
+        <div class="empty"><div class="empty-mark" aria-hidden="true">[ \xB7 \xB7 \xB7 ]</div>${l("intro")}</div>
+      </div>
+      <p class="legend">${l("legend")}</p>
+    </section>
+  </div>
+</div>`;function R(e,t=!1){let n=b("message");n.textContent=e,n.classList.toggle("error",t),n.setAttribute("role",t?"alert":"status")}function X(e){ae=e,b("app").setAttribute("aria-busy",String(e)),document.querySelectorAll("button, input").forEach(t=>{t.disabled=e||!T&&t.id!=="file"}),V()}function V(){if(!T)return;b("taxa-count").textContent=l("selected",{selected:N.size,total:T.taxa.length}),b("characters-count").textContent=l("selected",{selected:M.size,total:T.characters.length});let e=(n,a)=>n.size===a.length&&a.every(r=>n.has(r));b("pending").hidden=e(N,S.taxa)&&e(M,S.characters);let t=!!S.taxa.length&&!!S.characters.length&&!ae;for(let n of["export-html","export-md"]){let a=b(n);a instanceof HTMLButtonElement&&(a.disabled=!t)}}function Te(e){return T?e==="taxa"?T.taxa:T.characters.map((t,n)=>({id:n,name:z(t,k)})):[]}function Se(e){let t=w(`${e}-search`).value.trim().toLowerCase();return Te(e).filter(n=>n.name.toLowerCase().includes(t))}function O(e){let t=e==="taxa"?N:M,n=Se(e);b(`${e}-results`).textContent=l("results",{count:n.length}),b(`${e}-list`).innerHTML=n.length?n.map(a=>`<label class="choice">
+    <input type="checkbox" data-kind="${e}" data-id="${a.id}" ${t.has(a.id)?"checked":""}>
+    <span>${E(a.name)}</span></label>`).join(""):`<p class="small">${l("unavailable")}</p>`,V()}function Xe(e){b("summary").hidden=!1,b("summary").innerHTML=`<div class="stats">
+    <div class="filename">${E(e.filename)}</div>
+    <div class="stat"><strong>${e.taxa.length}</strong><span>${l("taxa")}</span></div>
+    <div class="stat"><strong>${e.characters.length}</strong><span>${l("characters")}</span></div>
+  </div>
+  <details><summary>${l("format")}</summary><code>${E(ne(e))}</code>
+    <p class="small">${l("defaults")}: ${E(e.format.defaults.join(", ")||l("none"))}</p>
+    <p class="small">${l("raw")}</p></details>
+  <details id="warnings"><summary>${l("warnings")} (${e.warnings.length})</summary>
+    <ul class="diagnostics">${(e.warnings.length?e.warnings.map(t=>B(k,t)):[l("noWarnings")]).map(t=>`<li>${E(t)}</li>`).join("")}</ul>
+  </details>`}function Ae(){T&&(b("matrix-count").textContent=l("matrixCount",{taxa:S.taxa.length,characters:S.characters.length}),b("table").innerHTML=S.taxa.length&&S.characters.length?te(G(T,S,k)):`<div class="empty">${l("empty")}</div>`,V())}var re=()=>new Promise(e=>requestAnimationFrame(()=>{setTimeout(e,0)}));w("file").addEventListener("change",async()=>{let e=w("file").files?.[0];if(!e)return;let t=++$e;X(!0),R(l("loading")),await re();try{let n;try{n=await e.arrayBuffer()}catch(s){throw console.error(s),new Error(l("fileRead"))}let a;try{a=new TextDecoder("utf-8",{fatal:!0}).decode(n)}catch(s){throw s instanceof TypeError?new Error(l("fileEncoding")):s}let r=ue(a,e.name);if(t!==$e)return;T=r,N=new Set(r.taxa.map(s=>s.id)),M=new Set(r.characters.map((s,d)=>d)),S={taxa:[...N],characters:[...M],transpose:!1},w("taxa-search").value="",w("characters-search").value="",w("range").value="",w("range").removeAttribute("aria-invalid"),w("transpose").checked=!1,b("range-error").textContent="",b("state-colors").textContent=ee(r),Xe(r),O("taxa"),O("characters"),Ae(),R(l("loaded",{file:r.filename}))}catch(n){console.error(n);let a=n instanceof j?B(k,n.diagnostic):n instanceof Error&&[l("fileRead"),l("fileEncoding")].includes(n.message)?n.message:l("unexpected");R(`${l("failed",{file:e.name})}
+${a}
+${T?l("retained",{file:T.filename}):l("noData")}`,!0)}finally{w("file").value="",X(!1)}});for(let e of["taxa","characters"])w(`${e}-search`).addEventListener("input",()=>O(e)),b(`${e}-list`).addEventListener("change",t=>{if(!(t.target instanceof HTMLInputElement))return;let n=Number(t.target.dataset.id),a=e==="taxa"?N:M;t.target.checked?a.add(n):a.delete(n),V()});document.querySelectorAll("[data-filter]").forEach(e=>e.addEventListener("click",()=>{let t=e.dataset.filter==="taxa"?"taxa":"characters",n=t==="taxa"?N:M;if(e.dataset.action==="clear")n.clear();else for(let a of e.dataset.action==="select-all"?Te(t):Se(t))e.dataset.action==="all"||e.dataset.action==="select-all"?n.add(a.id):n.delete(a.id);O(t)}));b("use-range").addEventListener("click",()=>{if(T)try{let e=he(w("range").value,T.characters.length);e&&(M=new Set(e),O("characters")),w("range").removeAttribute("aria-invalid"),b("range-error").textContent=""}catch(e){if(!(e instanceof RangeError))throw e;w("range").setAttribute("aria-invalid","true"),b("range-error").textContent=l("invalidRange",{max:T.characters.length})}});async function Ee(e){X(!0),R(l("working")),await re();try{e(),Ae(),R(l("applied"))}catch(t){console.error(t),R(l("unexpected"),!0)}finally{X(!1)}}b("apply").addEventListener("click",()=>{Ee(()=>{S={taxa:[...N].sort((e,t)=>e-t),characters:[...M].sort((e,t)=>e-t),transpose:S.transpose}})});w("transpose").addEventListener("change",()=>{let e=w("transpose").checked;Ee(()=>{S={...S,transpose:e}})});function we(e){!T||!S.taxa.length||!S.characters.length||ae||(X(!0),re().then(()=>{try{if(!T)return;let t=e==="html"?be(T,S,k,b("app-styles").textContent??""):ve(T,S,k),n=fe(T.filename,S.transpose,e),a=URL.createObjectURL(new Blob([t],{type:e==="html"?"text/html;charset=utf-8":"text/markdown;charset=utf-8"})),r=document.createElement("a");r.href=a,r.download=n,document.body.append(r),r.click(),r.remove(),setTimeout(()=>URL.revokeObjectURL(a),1e4),R(l("exported",{file:n}))}catch(t){console.error(t),R(l("exportFailed"),!0)}finally{X(!1)}}))}b("export-html").addEventListener("click",()=>we("html"));b("export-md").addEventListener("click",()=>we("md"));})();
+</script></body></html>

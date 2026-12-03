@@ -1,0 +1,21 @@
+{
+  "name": "nex-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run typecheck && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:e2e": "node --test --test-concurrency=1 tests/browser/*.test.ts"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0",
+    "esbuild-wasm": "0.27.0",
+    "marked": "17.0.0",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
