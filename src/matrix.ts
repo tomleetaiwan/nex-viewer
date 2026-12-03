@@ -72,19 +72,6 @@ export function tableHtml(table: Table): string {
   }</tbody></table>`;
 }
 
-export function parseRanges(input: string, max: number): number[] | undefined {
-  if (!input.trim()) return undefined;
-  const ids = new Set<number>();
-  for (const part of input.split(',')) {
-    const match = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(part);
-    if (!match) throw new RangeError(input);
-    const first = Number(match[1]), last = Number(match[2] ?? match[1]);
-    if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 1 || last > max || first > last) throw new RangeError(input);
-    for (let i = first; i <= last; i++) ids.add(i - 1);
-  }
-  return [...ids].sort((a, b) => a - b);
-}
-
 export function formatSummary(dataset: Dataset): string {
   const f = dataset.format;
   return `DATATYPE=STANDARD SYMBOLS="${f.symbols.join('')}" MISSING=${f.missing} GAP=${f.gap}${

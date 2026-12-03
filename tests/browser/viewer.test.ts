@@ -59,11 +59,10 @@ test('matrix focus expands the viewport and restores bilingual controls without 
         for (const transpose of [false, true]) {
           await page.locator('#transpose').setChecked(transpose);
           await settled(page);
-          await page.locator('#taxa-search').fill('calyptaulax');
           await page.locator('[data-filter="taxa"][data-action="clear"]').click();
-          await page.locator('[data-filter="taxa"][data-action="all"]').click();
-          await page.locator('#range').fill('1,7,32');
-          await page.locator('#use-range').click();
+          await page.locator('#taxa-list label').filter({ hasText: /calyptaulax/i }).locator('input').check();
+          await page.locator('[data-filter="characters"][data-action="clear"]').click();
+          for (const id of [0, 6, 31]) await page.locator(`#characters-list input[data-id="${id}"]`).check();
           assert.equal(await page.locator('#pending').isVisible(), true);
           const before = {
             warnings: await page.locator('#warnings').textContent(),
@@ -109,9 +108,7 @@ test('matrix focus expands the viewport and restores bilingual controls without 
           assert.equal(await page.locator('#message').innerText(), before.message);
           assert.equal(await page.locator('#warnings').textContent(), before.warnings);
           assert.equal(await page.locator('#table').innerHTML(), before.table);
-          assert.equal(await page.locator('#taxa-search').inputValue(), 'calyptaulax');
           assert.equal(await page.locator('#taxa-list input:checked').count(), 1);
-          assert.equal(await page.locator('#range').inputValue(), '1,7,32');
           assert.equal(await page.locator('#characters-list input:checked').count(), 3);
           assert.equal(await page.locator('#pending').isVisible(), true);
           assert.equal(await page.locator('#transpose').isChecked(), transpose);
@@ -177,37 +174,38 @@ for (const locale of ['en-US', 'zh-TW']) {
   test(`offline workflow, selection, transposition and exports (${locale})`, async () => {
     const { context, page, requests } = await open(locale);
     try {
+      assert.equal(await page.locator('#file').getAttribute('accept'), '.nex,.nexus');
       await sampleLoad(page);
       assert.equal(await page.locator('html').getAttribute('lang'), locale === 'en-US' ? 'en' : 'zh-Hant');
       assert.equal(await page.locator('#taxa-list input:checked').count(), 29);
       assert.equal(await page.locator('#characters-list input:checked').count(), 40);
       assert.equal(await page.locator('#pending').isVisible(), false);
-      for (const [kind, query, total] of [['taxa', 'calyptaulax', 29], ['characters', 'glabellar', 40]] as const) {
+      assert.equal(await page.locator('#filters input:not([type="checkbox"])').count(), 0);
+      assert.equal(await page.locator('#use-range, #range-error, #taxa-results, #characters-results').count(), 0);
+      for (const [kind, total] of [['taxa', 29], ['characters', 40]] as const) {
+        assert.equal(await page.locator(`[data-filter="${kind}"]`).count(), 2);
         const all = page.locator(`[data-filter="${kind}"][data-action="select-all"]`);
         assert.equal(await all.innerText(), locale === 'en-US' ? 'Select all' : '全選');
         await page.locator(`[data-filter="${kind}"][data-action="clear"]`).click();
-        await page.locator(`#${kind}-search`).fill(query);
+        assert.equal(await page.locator(`#${kind}-list input:checked`).count(), 0);
+        assert.equal(await page.locator(`#${kind}-list input`).count(), total);
+        const first = page.locator(`#${kind}-list input`).first();
+        await first.check();
+        assert.equal(await page.locator(`#${kind}-list input:checked`).count(), 1);
+        await first.uncheck();
+        assert.equal(await page.locator(`#${kind}-list input:checked`).count(), 0);
         await all.click();
-        assert.equal(await page.locator(`#${kind}-search`).inputValue(), query);
-        await page.locator(`#${kind}-search`).fill('');
-        assert.equal(await page.locator(`#${kind}-list input:checked`).count(), total);
-        await page.locator(`#${kind}-search`).fill('no-matching-item');
-        await page.locator(`[data-filter="${kind}"][data-action="clear"]`).click();
-        await all.click();
-        await page.locator(`#${kind}-search`).fill('');
         assert.equal(await page.locator(`#${kind}-list input:checked`).count(), total);
       }
       assert.equal(await page.locator('#pending').isVisible(), false);
       assert.equal(await page.locator('td').first().innerText(), '1： 56.0-60.9%');
       await page.locator('[data-filter="taxa"][data-action="clear"]').click();
-      await page.locator('#taxa-search').fill('calyptaulax');
-      await page.locator('[data-filter="taxa"][data-action="all"]').click();
-      await page.locator('#taxa-search').fill('Acernaspis');
-      await page.locator('[data-filter="taxa"][data-action="all"]').click();
-      await page.locator('#taxa-search').fill('');
+      for (const name of [/calyptaulax/i, /Acernaspis/]) {
+        await page.locator('#taxa-list label').filter({ hasText: name }).locator('input').check();
+      }
       assert.equal(await page.locator('#taxa-list input:checked').count(), 2);
-      await page.locator('#range').fill('1,7,32');
-      await page.locator('#use-range').click();
+      await page.locator('[data-filter="characters"][data-action="clear"]').click();
+      for (const id of [0, 6, 31]) await page.locator(`#characters-list input[data-id="${id}"]`).check();
       assert.equal(await page.locator('#pending').isVisible(), true);
       assert.equal(await page.locator('td').count(), 1160);
       // Exports use the last applied selection even with pending changes.
@@ -315,7 +313,7 @@ two <br>' 'other';
   }
 });
 
-test('keyboard selection workflow and atomic range validation', async () => {
+test('keyboard checkbox selection workflow', async () => {
   const { context, page } = await open();
   async function tabTo(selector: string): Promise<void> {
     for (let i = 0; i < 250; i++) {
@@ -332,16 +330,12 @@ test('keyboard selection workflow and atomic range validation', async () => {
     await page.keyboard.press('Space');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Space');
-    await tabTo('#range');
-    await page.keyboard.type('1,7,32');
-    await page.keyboard.press('Tab');
+    await tabTo('[data-filter="characters"][data-action="clear"]');
     await page.keyboard.press('Enter');
-    await tabTo('#range');
-    await page.keyboard.press('ControlOrMeta+A');
-    await page.keyboard.type('40-2');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#range').getAttribute('aria-invalid'), 'true');
+    for (const id of [0, 6, 31]) {
+      await tabTo(`#characters-list input[data-id="${id}"]`);
+      await page.keyboard.press('Space');
+    }
     assert.equal(await page.locator('#characters-list input:checked').count(), 3);
     await tabTo('#apply');
     await page.keyboard.press('Enter');

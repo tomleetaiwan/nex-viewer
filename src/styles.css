@@ -59,7 +59,6 @@ button:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 .primary, .file-button { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); font-weight: 600; }
 .primary:hover, .file-button:hover { background: var(--cp-accent-hover); color: var(--cp-accent-fg); }
 :focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
-input[type="search"], input[type="text"] { width: 100%; min-width: 0; padding: 9px 12px; border: 1px solid var(--cp-border-strong); border-radius: .625rem; color: var(--cp-text); background: var(--cp-surface); }
 input[type="checkbox"] { accent-color: var(--cp-accent); width: 17px; height: 17px; flex-shrink: 0; }
 .shell { max-width: 1800px; margin: auto; padding: 24px 32px 32px; }
 .topline, .toolbar, .section-head, .stats, .actions, .masthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -85,14 +84,12 @@ code { font: 12px/1.7 Consolas, "Courier New", Courier, monospace; overflow-wrap
 .sidebar { padding: 16px; }
 .section-head { justify-content: space-between; margin-bottom: 12px; }
 .filter + .filter { border-top: 1px solid var(--cp-border); margin-top: 20px; padding-top: 16px; }
-.filter > label, .range label { display: block; font-size: 13px; color: var(--cp-text-muted); margin: 8px 0 4px; }
 .small { font-size: 12px; color: var(--cp-text-muted); }
 .actions { gap: 4px; margin: 8px 0; }
 .actions button { padding: 4px 7px; font-size: 12px; }
 .list { max-height: 220px; overflow: auto; border: 1px solid var(--cp-border); border-radius: .625rem; }
 .choice { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; font-size: 13px; overflow-wrap: anywhere; }
 .choice:hover { background: var(--cp-surface-soft); } .choice input { margin-top: 3px; }
-.range { margin-top: 12px; } .range button { margin-top: 8px; font-size: 13px; }
 .apply-area { border-top: 1px solid var(--cp-border); margin-top: 16px; padding-top: 16px; }
 #apply { width: 100%; } #pending { color: var(--cp-accent); font-size: 12px; margin-bottom: 8px; }
 .matrix-card { min-width: 0; overflow: hidden; }

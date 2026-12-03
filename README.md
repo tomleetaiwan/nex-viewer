@@ -1,6 +1,8 @@
 # NEXUS 特徵矩陣檢視器 / NEXUS Matrix Viewer
 
-以 TypeScript 開發的單機 NEXUS 形態特徵矩陣檢視器。
+適用於古生物及現生生物的形態特徵比較，可用於古生物學、比較形態學與系統分類研究，不限於古生物學。支援 `DATATYPE=STANDARD` 的單字元離散特徵狀態 (discrete character states)，不支援 DNA、RNA、蛋白質序列或連續測量值；本工具用於檢視、比較與匯出矩陣。
+
+以 TypeScript 開發，於本機離線執行，資料不會上傳。
 
 ## 畫面預覽
 
@@ -9,11 +11,11 @@
 ## 直接使用
 
 1. 下載或複製 [dist/nex-viewer.html](./dist/nex-viewer.html)，直接雙擊，以桌面 Edge、Chrome 或 Firefox 開啟。
-2. 選擇本機 `.nex`／`.nexus` 檔案；也可選其他副檔名的 UTF-8 NEXUS 文字檔。
-3. 匯入後物種與特徵預設全選。可透過搜尋及勾選縮小範圍；兩個清單的「全選／Select all」均不受搜尋條件限制，「全選搜尋結果／Select results」則只選取符合搜尋的項目。特徵亦支援 `1,3,7-10` 編號／區間輸入，再按「選取編號」取代特徵選取。
-4. 按「套用選取」更新矩陣。搜尋不會取消既有勾選；尚未套用時，匯出仍使用上一次套用的選取。
+2. 檔案對話框預設篩選本機 `.nex`／`.nexus` 檔案；切換為「所有檔案」亦可選擇其他副檔名的 UTF-8 NEXUS 文字檔。
+3. 匯入後物種與特徵預設全選。兩個清單僅透過 Checkbox 勾選縮小範圍，並提供「全選／Select all」及「清除全部選取／Clear all」；不提供搜尋框或特徵編號／區間輸入。
+4. 按「套用選取」更新矩陣。尚未套用時，匯出仍使用上一次套用的選取。
 5. 用「轉置」對調物種與特徵方向；按「匯出 HTML」或「匯出 Markdown」下載目前結果。
-6. 按矩陣工具列的「最大化矩陣／Maximize matrix」，可收起篩選、訊息、檔案資訊、操作按鈕與配色說明，讓矩陣填滿視窗。按「顯示控制項／Show controls」或 `Esc` 還原；搜尋、待套用勾選、已套用選取及轉置方向均保留。預設展開控制項，重新整理不保存收合狀態。
+6. 按矩陣工具列的「最大化矩陣／Maximize matrix」，可收起篩選、訊息、檔案資訊、操作按鈕與配色說明，讓矩陣填滿視窗。按「顯示控制項／Show controls」或 `Esc` 還原；待套用勾選、已套用選取及轉置方向均保留。預設展開控制項，重新整理不保存收合狀態。
 
 只有建置原始碼時才需要 Node.js；執行已建置的 HTML 不需要安裝環境或啟動伺服器，亦不需要網路。重新整理會清除已載入的資料與選取。
 
@@ -48,7 +50,7 @@ npm run build
 npm run test:e2e
 ```
 
-- `npm test`：NEXUS 解析、現有範例逐格核對、語系、篩選編號、配色分組、HTML 跳脫及實際 GFM 解析測試。
+- `npm test`：NEXUS 解析、現有範例逐格核對、語系、配色分組、HTML 跳脫及實際 GFM 解析測試。
 - `npm run build`：先執行嚴格 TypeScript 檢查，再以 esbuild（WASM 版）封裝為單一 [dist/nex-viewer.html](./dist/nex-viewer.html)。
 - `npm run test:e2e`：使用獨立的 headless Edge 測試程序與離線瀏覽器 context，不使用或修改日常瀏覽器設定。驗證雙語操作、下載、錯誤保留舊資料、UTF-8、鍵盤操作、兩種主題的對比、捲動固定標頭與效能門檻。
 - 已安裝 Chrome 而非 Edge 時，可在 PowerShell 設定 `$env:BROWSER_CHANNEL='chrome'`；自訂相容 Chromium 可設定 `$env:BROWSER_EXECUTABLE='C:\path\to\browser.exe'`。

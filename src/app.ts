@@ -1,7 +1,7 @@
 import { NexusError, parseNexus } from './nexus.ts';
 import type { Dataset } from './nexus.ts';
 import { detectLocale, diagnosticMessage, t } from './i18n.ts';
-import { characterTitle, colorVariables, exportHtml, exportMarkdown, exportName, formatSummary, htmlText, parseRanges, project, tableHtml } from './matrix.ts';
+import { characterTitle, colorVariables, exportHtml, exportMarkdown, exportName, formatSummary, htmlText, project, tableHtml } from './matrix.ts';
 import type { Selection } from './matrix.ts';
 
 const locale = detectLocale(navigator.languages, navigator.language);
@@ -28,29 +28,18 @@ type Filter = 'taxa' | 'characters';
 
 const filterMarkup = (kind: Filter) => `<section class="filter">
   <div class="section-head"><h3>${text(kind)}</h3><span class="small" id="${kind}-count"></span></div>
-  <label for="${kind}-search">${text(kind === 'taxa' ? 'findTaxa' : 'findCharacters')}</label>
-  <input id="${kind}-search" type="search" disabled>
-  <p class="small" id="${kind}-results" aria-live="polite"></p>
   <div class="actions">
     <button data-filter="${kind}" data-action="select-all" disabled>${text('selectAll')}</button>
-    <button data-filter="${kind}" data-action="all" disabled>${text('allResults')}</button>
-    <button data-filter="${kind}" data-action="none" disabled>${text('noResults')}</button>
     <button data-filter="${kind}" data-action="clear" disabled>${text('clear')}</button>
   </div>
   <div class="list" id="${kind}-list" role="group" aria-label="${text(kind)}"></div>
-  ${kind === 'characters' ? `<div class="range">
-    <label for="range">${text('range')}</label>
-    <input id="range" type="text" placeholder="${text('rangeHint')}" aria-describedby="range-error" disabled>
-    <button id="use-range" disabled>${text('useRange')}</button>
-    <p id="range-error" role="alert" class="small"></p>
-  </div>` : ''}
 </section>`;
 
 element('app').innerHTML = `<div class="shell" id="viewer">
   <header class="topline collapsible-ui" id="app-header"><span class="brand">NEXUS / MATRIX</span></header>
   <div class="masthead collapsible-ui" id="file-controls">
     <div><h1>${text('title')}</h1><p class="subtitle">${text('subtitle')}</p></div>
-    <div class="file-picker"><label class="file-button" for="file">${text('open')}</label><input id="file" type="file" aria-label="${text('choose')}"></div>
+    <div class="file-picker"><label class="file-button" for="file">${text('open')}</label><input id="file" type="file" accept=".nex,.nexus" aria-label="${text('choose')}"></div>
   </div>
   <div id="message" class="collapsible-ui" role="status" aria-live="polite">${text('ready')}</div>
   <section id="summary" class="summary card collapsible-ui" hidden></section>
@@ -133,18 +122,11 @@ function items(kind: Filter): { id: number; name: string }[] {
   return kind === 'taxa' ? dataset.taxa : dataset.characters.map((character, id) => ({ id, name: characterTitle(character, locale) }));
 }
 
-function filtered(kind: Filter): { id: number; name: string }[] {
-  const query = input(`${kind}-search`).value.trim().toLowerCase();
-  return items(kind).filter(item => item.name.toLowerCase().includes(query));
-}
-
 function renderList(kind: Filter): void {
   const draft = kind === 'taxa' ? draftTaxa : draftCharacters;
-  const matches = filtered(kind);
-  element(`${kind}-results`).textContent = text('results', { count: matches.length });
-  element(`${kind}-list`).innerHTML = matches.length ? matches.map(item => `<label class="choice">
+  element(`${kind}-list`).innerHTML = items(kind).map(item => `<label class="choice">
     <input type="checkbox" data-kind="${kind}" data-id="${item.id}" ${draft.has(item.id) ? 'checked' : ''}>
-    <span>${htmlText(item.name)}</span></label>`).join('') : `<p class="small">${text('unavailable')}</p>`;
+    <span>${htmlText(item.name)}</span></label>`).join('');
   updateCounts();
 }
 
@@ -198,12 +180,7 @@ input('file').addEventListener('change', async () => {
     draftTaxa = new Set(next.taxa.map(taxon => taxon.id));
     draftCharacters = new Set(next.characters.map((_, i) => i));
     applied = { taxa: [...draftTaxa], characters: [...draftCharacters], transpose: false };
-    input('taxa-search').value = '';
-    input('characters-search').value = '';
-    input('range').value = '';
-    input('range').removeAttribute('aria-invalid');
     input('transpose').checked = false;
-    element('range-error').textContent = '';
     element('state-colors').textContent = colorVariables(next);
     renderSummary(next);
     renderList('taxa');
@@ -222,7 +199,6 @@ input('file').addEventListener('change', async () => {
 });
 
 for (const kind of ['taxa', 'characters'] as const) {
-  input(`${kind}-search`).addEventListener('input', () => renderList(kind));
   element(`${kind}-list`).addEventListener('change', event => {
     if (!(event.target instanceof HTMLInputElement)) return;
     const id = Number(event.target.dataset.id);
@@ -235,25 +211,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => 
   const kind = button.dataset.filter === 'taxa' ? 'taxa' : 'characters';
   const draft = kind === 'taxa' ? draftTaxa : draftCharacters;
   if (button.dataset.action === 'clear') draft.clear();
-  else for (const item of button.dataset.action === 'select-all' ? items(kind) : filtered(kind)) {
-    if (button.dataset.action === 'all' || button.dataset.action === 'select-all') draft.add(item.id); else draft.delete(item.id);
-  }
+  else for (const item of items(kind)) draft.add(item.id);
   renderList(kind);
 }));
-
-element('use-range').addEventListener('click', () => {
-  if (!dataset) return;
-  try {
-    const ids = parseRanges(input('range').value, dataset.characters.length);
-    if (ids) { draftCharacters = new Set(ids); renderList('characters'); }
-    input('range').removeAttribute('aria-invalid');
-    element('range-error').textContent = '';
-  } catch (error) {
-    if (!(error instanceof RangeError)) throw error;
-    input('range').setAttribute('aria-invalid', 'true');
-    element('range-error').textContent = text('invalidRange', { max: dataset.characters.length });
-  }
-});
 
 async function updateMatrix(change: () => void): Promise<void> {
   setBusy(true);

@@ -9,10 +9,7 @@ const en = {
   loaded: 'Loaded {file}', failed: 'Could not import {file}.', retained: 'Still showing {file}.',
   noData: 'No dataset is loaded.', source: 'Source', taxa: 'Taxa', characters: 'Characters', taxon: 'Taxon',
   character: 'Character (original number and name)', selected: '{selected} / {total} selected',
-  findTaxa: 'Search taxa', findCharacters: 'Search character names', search: 'Search',
-  results: '{count} results', selectAll: 'Select all', allResults: 'Select results', noResults: 'Deselect results',
-  clear: 'Clear all', range: 'Character numbers', rangeHint: 'e.g. 1,3,7-10',
-  useRange: 'Select numbers', invalidRange: 'Enter valid numbers or ascending ranges between 1 and {max}.',
+  selectAll: 'Select all', clear: 'Clear all',
   apply: 'Apply selection', pending: 'Unapplied changes — the table and exports still use the last applied selection.',
   applied: 'Selection applied.', transpose: 'Transpose', direction: 'Orientation',
   defaultDirection: 'Characters × Taxa', transposedDirection: 'Taxa × Characters',
@@ -29,7 +26,7 @@ const en = {
   legend: 'Shading distinguishes complete states within one character only. It does not imply magnitude, quality or correspondence across characters. Refer to the original paper for the biological meaning of missing and gap / not applicable states.',
   line: 'Line', column: 'column', number: 'Character', error: 'Error', fileEncoding: 'The file must be valid UTF-8.',
   fileRead: 'The file could not be read.', unexpected: 'An unexpected processing error occurred.',
-  unavailable: 'No matching items.', count: 'Selected / total',
+  count: 'Selected / total',
   working: 'Updating matrix…'
 };
 type Key = keyof typeof en;
@@ -41,10 +38,7 @@ const zh: Record<Key, string> = {
   loaded: '已載入 {file}', failed: '無法匯入 {file}。', retained: '目前仍顯示 {file}。',
   noData: '尚未載入資料。', source: '來源', taxa: '物種', characters: '特徵', taxon: '物種',
   character: '特徵（原始編號與名稱）', selected: '已選 {selected} / {total}',
-  findTaxa: '搜尋物種名稱', findCharacters: '搜尋特徵名稱', search: '搜尋',
-  results: '{count} 筆搜尋結果', selectAll: '全選', allResults: '全選搜尋結果', noResults: '取消搜尋結果選取',
-  clear: '清除全部選取', range: '特徵編號', rangeHint: '例如 1,3,7-10',
-  useRange: '選取編號', invalidRange: '請輸入 1 至 {max} 的有效編號或遞增區間。',
+  selectAll: '全選', clear: '清除全部選取',
   apply: '套用選取', pending: '有待套用變更 — 矩陣與匯出仍使用上次套用的選取。',
   applied: '已套用選取。', transpose: '轉置', direction: '方向',
   defaultDirection: '特徵 × 物種', transposedDirection: '物種 × 特徵',
@@ -61,7 +55,7 @@ const zh: Record<Key, string> = {
   legend: '底色僅區分同一特徵內的完整狀態，不表示大小或優劣，也不代表跨特徵對應；缺失與間隙／不適用的生物學意義須參考原始論文。',
   line: '行', column: '欄', number: '特徵', error: '錯誤', fileEncoding: '檔案必須使用有效的 UTF-8 編碼。',
   fileRead: '無法讀取檔案。', unexpected: '處理時發生非預期錯誤。',
-  unavailable: '沒有符合的項目。', count: '已選／總數',
+  count: '已選／總數',
   working: '正在更新矩陣…'
 };
 

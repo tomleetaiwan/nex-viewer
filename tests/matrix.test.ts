@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseNexus, stateKey } from '../src/nexus.ts';
 import { detectLocale } from '../src/i18n.ts';
-import { colorMaps, project, parseRanges, exportHtml, exportMarkdown, exportName, htmlText, markdownText } from '../src/matrix.ts';
+import { colorMaps, project, exportHtml, exportMarkdown, exportName, htmlText, markdownText } from '../src/matrix.ts';
 import { marked } from 'marked';
 
 const dataset = () => parseNexus(`#NEXUS BEGIN DATA; DIMENSIONS NTAX=4 NCHAR=3;
@@ -26,12 +26,6 @@ test('locale priority, variants and fallback', () => {
   assert.equal(detectLocale(), 'en');
   assert.equal(detectLocale([], 'zh-TW'), 'zh-Hant');
   assert.equal(detectLocale(undefined, 'en'), 'en');
-});
-
-test('ranges are atomic, deduplicated and retain original order', () => {
-  assert.deepEqual(parseRanges('3,1,3,7-10', 40), [0, 2, 6, 7, 8, 9]);
-  assert.equal(parseRanges(' ', 40), undefined);
-  for (const input of ['0', '41', '4-2', '1,', 'x', '1.5', '2--3']) assert.throws(() => parseRanges(input, 40), RangeError);
 });
 
 test('transpose preserves full cell text and per-character color grouping', () => {
