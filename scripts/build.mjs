@@ -12,8 +12,12 @@ const result = await build({
   legalComments: 'none'
 });
 const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+const license = await readFile(new URL('../LICENSE', import.meta.url), 'utf8');
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const html = `<!doctype html>
+<!--
+${license}
+-->
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEXUS Matrix Viewer</title><script>${themeScript}</script>
 <style id="app-styles">${css}</style><style id="state-colors"></style></head>

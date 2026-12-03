@@ -46,16 +46,16 @@ const filterMarkup = (kind: Filter) => `<section class="filter">
   </div>` : ''}
 </section>`;
 
-element('app').innerHTML = `<div class="shell">
-  <header class="topline"><span class="brand">NEXUS / MATRIX</span></header>
-  <div class="masthead">
+element('app').innerHTML = `<div class="shell" id="viewer">
+  <header class="topline collapsible-ui" id="app-header"><span class="brand">NEXUS / MATRIX</span></header>
+  <div class="masthead collapsible-ui" id="file-controls">
     <div><h1>${text('title')}</h1><p class="subtitle">${text('subtitle')}</p></div>
     <div class="file-picker"><label class="file-button" for="file">${text('open')}</label><input id="file" type="file" aria-label="${text('choose')}"></div>
   </div>
-  <div id="message" role="status" aria-live="polite">${text('ready')}</div>
-  <section id="summary" class="summary card" hidden></section>
+  <div id="message" class="collapsible-ui" role="status" aria-live="polite">${text('ready')}</div>
+  <section id="summary" class="summary card collapsible-ui" hidden></section>
   <div class="workspace">
-    <aside class="card sidebar" aria-label="${text('selection')}">
+    <aside class="card sidebar collapsible-ui" id="filters" aria-label="${text('selection')}">
       <div class="section-head"><h2>${text('selection')}</h2><span class="small">${text('count')}</span></div>
       ${filterMarkup('taxa')}${filterMarkup('characters')}
       <div class="apply-area"><p id="pending" hidden>${text('pending')}</p><button class="primary" id="apply" disabled>${text('apply')}</button></div>
@@ -63,18 +63,43 @@ element('app').innerHTML = `<div class="shell">
     <section class="card matrix-card" aria-label="${text('matrix')}">
       <div class="toolbar">
         <div><h2>${text('matrix')}</h2><span class="small" id="matrix-count">${text('noData')}</span></div>
-        <label><input type="checkbox" id="transpose" disabled>${text('transpose')}</label>
-        <div class="exports"><button id="export-html" disabled>${text('exportHtml')}</button><button id="export-md" disabled>${text('exportMd')}</button></div>
+        <div class="matrix-actions collapsible-ui" id="matrix-actions">
+          <label><input type="checkbox" id="transpose" disabled>${text('transpose')}</label>
+          <div class="exports"><button id="export-html" disabled>${text('exportHtml')}</button><button id="export-md" disabled>${text('exportMd')}</button></div>
+        </div>
+        <button id="matrix-focus" aria-expanded="true" aria-controls="app-header file-controls message summary filters matrix-actions matrix-legend">${text('maximizeMatrix')}</button>
       </div>
       <div id="table" class="table-wrap" tabindex="0" role="region" aria-label="${text('matrix')}">
         <div class="empty"><div class="empty-mark" aria-hidden="true">[ · · · ]</div>${text('intro')}</div>
       </div>
-      <p class="legend">${text('legend')}</p>
+      <p class="legend collapsible-ui" id="matrix-legend">${text('legend')}</p>
     </section>
   </div>
 </div>`;
 
+let previousScroll = { left: 0, top: 0 };
+function setMatrixFocus(maximized: boolean): void {
+  const viewer = element('viewer');
+  if (viewer.classList.contains('matrix-focus') === maximized) return;
+  if (maximized) previousScroll = { left: window.scrollX, top: window.scrollY };
+  viewer.classList.toggle('matrix-focus', maximized);
+  const button = element('matrix-focus');
+  button.textContent = text(maximized ? 'showControls' : 'maximizeMatrix');
+  button.setAttribute('aria-expanded', String(!maximized));
+  if (!maximized) window.scrollTo({ ...previousScroll, behavior: 'instant' });
+}
+element('matrix-focus').addEventListener('click', () => {
+  setMatrixFocus(!element('viewer').classList.contains('matrix-focus'));
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && element('viewer').classList.contains('matrix-focus')) {
+    setMatrixFocus(false);
+    element('matrix-focus').focus({ preventScroll: true });
+  }
+});
+
 function message(value: string, error = false): void {
+  if (error) setMatrixFocus(false);
   const target = element('message');
   target.textContent = value;
   target.classList.toggle('error', error);
@@ -85,7 +110,7 @@ function setBusy(value: boolean): void {
   busy = value;
   element('app').setAttribute('aria-busy', String(value));
   document.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach(control => {
-    control.disabled = value || (!dataset && control.id !== 'file');
+    control.disabled = value || (!dataset && control.id !== 'file' && control.id !== 'matrix-focus');
   });
   updateCounts();
 }

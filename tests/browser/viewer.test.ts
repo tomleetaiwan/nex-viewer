@@ -43,6 +43,95 @@ async function sampleLoad(page: Page): Promise<void> {
   assert.equal(await page.locator('td').count(), 1160);
 }
 
+test('matrix focus expands the viewport and restores bilingual controls without changing data', async () => {
+  for (const locale of ['en-US', 'zh-TW']) {
+    const { context, page, requests } = await open(locale);
+    try {
+      const toggle = page.locator('#matrix-focus');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      await toggle.click();
+      assert.equal(await page.locator('#file-controls').isVisible(), false);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#file-controls').isVisible(), true);
+      await sampleLoad(page);
+      for (const width of [1440, 640]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const transpose of [false, true]) {
+          await page.locator('#transpose').setChecked(transpose);
+          await settled(page);
+          await page.locator('#taxa-search').fill('calyptaulax');
+          await page.locator('[data-filter="taxa"][data-action="clear"]').click();
+          await page.locator('[data-filter="taxa"][data-action="all"]').click();
+          await page.locator('#range').fill('1,7,32');
+          await page.locator('#use-range').click();
+          assert.equal(await page.locator('#pending').isVisible(), true);
+          const before = {
+            warnings: await page.locator('#warnings').textContent(),
+            table: await page.locator('#table').innerHTML(),
+            message: await page.locator('#message').innerText()
+          };
+          const tableNode = await page.locator('#table table').elementHandle();
+          assert.ok(tableNode);
+          await toggle.focus();
+          await page.keyboard.press('Enter');
+          assert.equal(await toggle.innerText(), locale === 'en-US' ? 'Show controls' : '顯示控制項');
+          assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+          for (const selector of ['#app-header', '#file-controls', '#message', '#summary', '#filters', '#matrix-actions', '#matrix-legend']) {
+            assert.equal(await page.locator(selector).isVisible(), false, `${selector} is collapsed`);
+          }
+          const dimensions = await page.evaluate(() => {
+            const table = document.getElementById('table')!.getBoundingClientRect();
+            const card = document.querySelector('.matrix-card')!.getBoundingClientRect();
+            return { width: card.width / innerWidth, height: table.height / innerHeight, bottom: card.bottom, viewport: innerHeight };
+          });
+          assert.ok(dimensions.width >= .95, `${width}: matrix occupies at least 95% of width`);
+          assert.ok(dimensions.height >= .75, `${width}: table occupies at least 75% of height`);
+          assert.ok(dimensions.bottom <= dimensions.viewport, 'restore button and table stay within viewport');
+          assert.equal(await tableNode.evaluate(node => node === document.querySelector('#table table')), true);
+          for (let i = 0; i < 4; i++) {
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() =>
+              document.activeElement?.closest('.collapsible-ui') === null), true);
+          }
+          if (width === 1440 && !transpose) await page.screenshot({
+            path: fileURLToPath(new URL(`matrix-focus-${locale}.png`, results))
+          });
+          if (transpose) {
+            await page.keyboard.press('Escape');
+          } else {
+            await toggle.click();
+          }
+          assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+          assert.equal(await toggle.innerText(), locale === 'en-US' ? 'Maximize matrix' : '最大化矩陣');
+          assert.equal(await page.locator('#filters').isVisible(), true);
+          assert.equal(await page.locator('#file-controls').isVisible(), true);
+          assert.equal(await page.locator('#matrix-actions').isVisible(), true);
+          assert.equal(await page.locator('#message').innerText(), before.message);
+          assert.equal(await page.locator('#warnings').textContent(), before.warnings);
+          assert.equal(await page.locator('#table').innerHTML(), before.table);
+          assert.equal(await page.locator('#taxa-search').inputValue(), 'calyptaulax');
+          assert.equal(await page.locator('#taxa-list input:checked').count(), 1);
+          assert.equal(await page.locator('#range').inputValue(), '1,7,32');
+          assert.equal(await page.locator('#characters-list input:checked').count(), 3);
+          assert.equal(await page.locator('#pending').isVisible(), true);
+          assert.equal(await page.locator('#transpose').isChecked(), transpose);
+          assert.equal(await page.locator('td').count(), 1160);
+          await tableNode.dispose();
+        }
+      }
+      const html = await download(page, 'html', `focus-restored-${locale}.html`);
+      assert.equal((html.match(/<td /g) ?? []).length, 1160);
+      assert.doesNotMatch(html, /id="matrix-focus"/);
+      await toggle.click();
+      await upload(page, '#NEXUS BEGIN DATA; DIMENSIONS NTAX=1 NCHAR=2; MATRIX a 0; END;', 'bad.nex');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('#message.error').isVisible(), true);
+      assert.equal(await page.locator('td').count(), 1160);
+      assert.deepEqual(requests, []);
+    } finally { await context.close(); }
+  }
+});
+
 test('green controls remain legible on hover and focus in both themes', async () => {
   for (const theme of ['light', 'dark'] as const) {
     const { context, page } = await open('en-US', theme);

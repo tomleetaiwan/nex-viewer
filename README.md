@@ -1,6 +1,10 @@
 # NEXUS 特徵矩陣檢視器 / NEXUS Matrix Viewer
 
-以 TypeScript 開發的單機形態特徵矩陣檢視器。沒有後端、執行期套件、CDN、遙測或資料上傳。
+以 TypeScript 開發的單機 NEXUS 形態特徵矩陣檢視器。
+
+## 畫面預覽
+
+![NEXUS Matrix Viewer：物種與特徵篩選、綠色狀態矩陣及最大化矩陣按鈕](./docs/images/nexus-matrix-viewer.png)
 
 ## 直接使用
 
@@ -9,14 +13,13 @@
 3. 匯入後物種與特徵預設全選。可透過搜尋及勾選縮小範圍；兩個清單的「全選／Select all」均不受搜尋條件限制，「全選搜尋結果／Select results」則只選取符合搜尋的項目。特徵亦支援 `1,3,7-10` 編號／區間輸入，再按「選取編號」取代特徵選取。
 4. 按「套用選取」更新矩陣。搜尋不會取消既有勾選；尚未套用時，匯出仍使用上一次套用的選取。
 5. 用「轉置」對調物種與特徵方向；按「匯出 HTML」或「匯出 Markdown」下載目前結果。
+6. 按矩陣工具列的「最大化矩陣／Maximize matrix」，可收起篩選、訊息、檔案資訊、操作按鈕與配色說明，讓矩陣填滿視窗。按「顯示控制項／Show controls」或 `Esc` 還原；搜尋、待套用勾選、已套用選取及轉置方向均保留。預設展開控制項，重新整理不保存收合狀態。
 
 只有建置原始碼時才需要 Node.js；執行已建置的 HTML 不需要安裝環境或啟動伺服器，亦不需要網路。重新整理會清除已載入的資料與選取。
 
 ### 語言 / Language
 
 啟動時依瀏覽器偏好語言順序選擇第一個支援語言：`zh`／`zh-*` 使用正體中文，`en`／`en-*` 使用英文；沒有符合者使用英文。原始物種名、特徵名與狀態說明不翻譯。若要改變介面語言，調整瀏覽器偏好後重新開啟頁面。
-
-Open [dist/nex-viewer.html](./dist/nex-viewer.html) directly in a desktop browser. Choose a local NEXUS file, search/select taxa and characters, then **Apply selection**. **Transpose** swaps the axes. Export the applied selection as standalone HTML or GFM Markdown. Everything works offline; source names and descriptions remain unchanged. The UI follows browser language preferences (Traditional Chinese or English; English fallback).
 
 ## 資料解讀
 
@@ -64,3 +67,9 @@ npm run test:e2e
 - [src/app.ts](./src/app.ts)：本機匯入、待套用選取及介面事件。
 - [src/styles.css](./src/styles.css)：離線雙主題樣式、綠色狀態底色及表格排版。
 - [spec.md](./spec.md)：完整需求與驗收標準。
+
+## 授權 / License
+
+本專案程式碼與文件採用 [MIT License](./LICENSE)，Copyright (c) 2026 tomleetaiwan。建置產生的單一 HTML 亦包含完整授權聲明。
+
+範例 NEXUS 研究資料不包含在本專案的 MIT 授權範圍內，其權利與使用條件依原始資料來源而定；第三方開發套件各自遵循其原有授權。
