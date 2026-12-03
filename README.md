@@ -53,7 +53,7 @@ npm run test:e2e
 - `npm run test:e2e`：使用獨立的 headless Edge 測試程序與離線瀏覽器 context，不使用或修改日常瀏覽器設定。驗證雙語操作、下載、錯誤保留舊資料、UTF-8、鍵盤操作、兩種主題的對比、捲動固定標頭與效能門檻。
 - 已安裝 Chrome 而非 Edge 時，可在 PowerShell 設定 `$env:BROWSER_CHANNEL='chrome'`；自訂相容 Chromium 可設定 `$env:BROWSER_EXECUTABLE='C:\path\to\browser.exe'`。
 - 瀏覽器測試會產生 [test-results/](./test-results/) 中的下載結果、截圖與效能紀錄；這些測試輸出不納入版本控制。
-- 若環境的 npm 鏡像回傳 remote 套件網址，而本機設定 `allow-remote=none`，需先依組織規定取得安裝許可；不要修改全域安全設定。本專案不包含安裝腳本。
+- 套件鎖定檔使用 npm 官方 registry 的下載網址與 SHA-512 完整性校驗，保留 `allow-remote=none` 即可執行 `npm ci`。若遇到 `EALLOWREMOTE` 且錯誤指向其他鏡像網址，請先確認使用最新版鎖定檔；組織若要求使用內部 registry，請依規定取得核准設定，不要關閉全域安全限制。本專案不包含安裝腳本。
 
 效能測試以 200 物種 × 200 特徵、100 字狀態說明執行五次；斷言至少四次符合規格中的首次檢視 5 秒、套用／轉置 2 秒及匯出 5 秒門檻。大型畫面透過 CSS 延後螢幕外資料列的排版，但 DOM 與匯出仍保留全部資料。
 
