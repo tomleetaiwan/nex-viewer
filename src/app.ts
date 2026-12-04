@@ -1,7 +1,7 @@
 import { NexusError, parseNexus } from './nexus.ts';
 import type { Dataset } from './nexus.ts';
 import { detectLocale, diagnosticMessage, t } from './i18n.ts';
-import { characterTitle, colorVariables, exportHtml, exportMarkdown, exportName, formatSummary, htmlText, project, tableHtml } from './matrix.ts';
+import { characterTitle, colorVariables, differingCharacters, exportHtml, exportMarkdown, exportName, formatSummary, htmlText, project, tableHtml } from './matrix.ts';
 import type { Selection } from './matrix.ts';
 
 const locale = detectLocale(navigator.languages, navigator.language);
@@ -22,6 +22,7 @@ function input(id: string): HTMLInputElement {
 let dataset: Dataset | undefined;
 let draftTaxa = new Set<number>(), draftCharacters = new Set<number>();
 let applied: Selection = { taxa: [], characters: [], transpose: false };
+let differencesOnly = false;
 let busy = false;
 let importSequence = 0;
 type Filter = 'taxa' | 'characters';
@@ -53,6 +54,7 @@ element('app').innerHTML = `<div class="shell" id="viewer">
       <div class="toolbar">
         <div><h2>${text('matrix')}</h2><span class="small" id="matrix-count">${text('noData')}</span></div>
         <div class="matrix-actions collapsible-ui" id="matrix-actions">
+          <button id="differences-only" aria-pressed="false" title="${text('differencesHint')}" disabled>${text('differencesOnly')}</button>
           <label><input type="checkbox" id="transpose" disabled>${text('transpose')}</label>
           <div class="exports"><button id="export-html" disabled>${text('exportHtml')}</button><button id="export-md" disabled>${text('exportMd')}</button></div>
         </div>
@@ -147,9 +149,12 @@ function renderSummary(data: Dataset): void {
 
 function renderMatrix(): void {
   if (!dataset) return;
-  element('matrix-count').textContent = text('matrixCount', { taxa: applied.taxa.length, characters: applied.characters.length });
+  const visible = differencesOnly ? { ...applied, characters: differingCharacters(dataset, applied) } : applied;
+  element('differences-only').setAttribute('aria-pressed', String(differencesOnly));
+  element('matrix-count').textContent = text('matrixCount', { taxa: visible.taxa.length, characters: visible.characters.length });
   element('table').innerHTML = applied.taxa.length && applied.characters.length
-    ? tableHtml(project(dataset, applied, locale)) : `<div class="empty">${text('empty')}</div>`;
+    ? visible.characters.length ? tableHtml(project(dataset, visible, locale)) : `<div class="empty">${text('noDifferences')}</div>`
+    : `<div class="empty">${text('empty')}</div>`;
   updateCounts();
 }
 
@@ -180,6 +185,7 @@ input('file').addEventListener('change', async () => {
     draftTaxa = new Set(next.taxa.map(taxon => taxon.id));
     draftCharacters = new Set(next.characters.map((_, i) => i));
     applied = { taxa: [...draftTaxa], characters: [...draftCharacters], transpose: false };
+    differencesOnly = false;
     input('transpose').checked = false;
     element('state-colors').textContent = colorVariables(next);
     renderSummary(next);
@@ -215,14 +221,14 @@ document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => 
   renderList(kind);
 }));
 
-async function updateMatrix(change: () => void): Promise<void> {
+async function updateMatrix(change: () => void, success: 'applied' | 'viewUpdated' = 'applied'): Promise<void> {
   setBusy(true);
   message(text('working'));
   await paint();
   try {
     change();
     renderMatrix();
-    message(text('applied'));
+    message(text(success));
   } catch (error) {
     console.error(error);
     message(text('unexpected'), true);
@@ -240,6 +246,9 @@ element('apply').addEventListener('click', () => {
 input('transpose').addEventListener('change', () => {
   const transpose = input('transpose').checked;
   void updateMatrix(() => { applied = { ...applied, transpose }; });
+});
+element('differences-only').addEventListener('click', () => {
+  void updateMatrix(() => { differencesOnly = !differencesOnly; }, 'viewUpdated');
 });
 
 function download(extension: 'html' | 'md'): void {

@@ -33,6 +33,20 @@ export function colorVariables(dataset: Dataset): string {
     `--cp-state-${i}:color-mix(in srgb,var(--cp-success) ${8 + 22 * i / Math.max(1, count - 1)}%,var(--cp-surface));`).join('')}}`;
 }
 
+export function differingCharacters(dataset: Dataset, selection: Selection): number[] {
+  return selection.characters.filter(character => {
+    let first: string | undefined;
+    for (const taxon of selection.taxa) {
+      const state = dataset.matrix[taxon][character];
+      if (state.kind === 'missing' || state.kind === 'gap') continue;
+      const key = stateKey(state);
+      if (first === undefined) first = key;
+      else if (key !== first) return true;
+    }
+    return false;
+  });
+}
+
 export function project(dataset: Dataset, selection: Selection, locale: Locale): Table {
   const colors = colorMaps(dataset);
   const cell = (taxon: number, character: number): Cell => {

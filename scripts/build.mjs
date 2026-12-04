@@ -1,4 +1,4 @@
-import { build } from 'esbuild-wasm';
+import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { themeScript } from '../src/theme.ts';
 

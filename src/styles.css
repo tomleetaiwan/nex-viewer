@@ -58,6 +58,8 @@ button:hover, .file-button:hover { border-color: var(--cp-accent); background: v
 button:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
 .primary, .file-button { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); font-weight: 600; }
 .primary:hover, .file-button:hover { background: var(--cp-accent-hover); color: var(--cp-accent-fg); }
+button[aria-pressed="true"] { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+button[aria-pressed="true"]:hover { background: var(--cp-accent-hover); }
 :focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
 input[type="checkbox"] { accent-color: var(--cp-accent); width: 17px; height: 17px; flex-shrink: 0; }
 .shell { max-width: 1800px; margin: auto; padding: 24px 32px 32px; }

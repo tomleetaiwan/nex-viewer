@@ -16,6 +16,7 @@
 4. 按「套用選取」更新矩陣。尚未套用時，匯出仍使用上一次套用的選取。
 5. 用「轉置」對調物種與特徵方向；按「匯出 HTML」或「匯出 Markdown」下載目前結果。
 6. 按矩陣工具列的「最大化矩陣／Maximize matrix」，可收起篩選、訊息、檔案資訊、操作按鈕與配色說明，讓矩陣填滿視窗。按「顯示控制項／Show controls」或 `Esc` 還原；待套用勾選、已套用選取及轉置方向均保留。預設展開控制項，重新整理不保存收合狀態。
+7. 按「僅顯示差異特徵／Show differing characters only」，只在畫面顯示已套用物種之間有差異的已選特徵，再按一次還原。此按鈕不改變已勾選或已套用條件，HTML／Markdown 匯出仍包含全部已套用選取。比較時忽略 `?`（缺失）與 `-`（間隙／不適用），自訂 MISSING／GAP 亦同；其餘狀態沿用完整狀態分組，至少有兩種不同狀態才視為有差異。只有一個物種、有效狀態不足兩個或全部相同時，顯示無差異提示。畫面計數反映實際顯示數量；支援轉置，新檔匯入成功後預設關閉。
 
 只有建置原始碼時才需要 Node.js；執行已建置的 HTML 不需要安裝環境或啟動伺服器，亦不需要網路。重新整理會清除已載入的資料與選取。
 
@@ -44,18 +45,18 @@ HTML 匯出包含內嵌樣式與完整矩陣，只有選用的主題偵測腳本
 需求：Node.js 24 或更新版本、npm。
 
 ```powershell
-npm ci
+npm ci --ignore-scripts
 npm test
 npm run build
 npm run test:e2e
 ```
 
 - `npm test`：NEXUS 解析、現有範例逐格核對、語系、配色分組、HTML 跳脫及實際 GFM 解析測試。
-- `npm run build`：先執行嚴格 TypeScript 檢查，再以 esbuild（WASM 版）封裝為單一 [dist/nex-viewer.html](./dist/nex-viewer.html)。
+- `npm run build`：先執行嚴格 TypeScript 檢查，再以原生 esbuild 封裝為單一 [dist/nex-viewer.html](./dist/nex-viewer.html)。不使用會清除 Windows `SystemRoot`、造成 OpenSSL 亂數來源錯誤的 `esbuild-wasm` 啟動流程；無須切換 Node.js 或修改系統環境變數。
 - `npm run test:e2e`：使用獨立的 headless Edge 測試程序與離線瀏覽器 context，不使用或修改日常瀏覽器設定。驗證雙語操作、下載、錯誤保留舊資料、UTF-8、鍵盤操作、兩種主題的對比、捲動固定標頭與效能門檻。
 - 已安裝 Chrome 而非 Edge 時，可在 PowerShell 設定 `$env:BROWSER_CHANNEL='chrome'`；自訂相容 Chromium 可設定 `$env:BROWSER_EXECUTABLE='C:\path\to\browser.exe'`。
 - 瀏覽器測試會產生 [test-results/](./test-results/) 中的下載結果、截圖與效能紀錄；這些測試輸出不納入版本控制。
-- 套件鎖定檔使用 npm 官方 registry 的下載網址與 SHA-512 完整性校驗，保留 `allow-remote=none` 即可執行 `npm ci`。若遇到 `EALLOWREMOTE` 且錯誤指向其他鏡像網址，請先確認使用最新版鎖定檔；組織若要求使用內部 registry，請依規定取得核准設定，不要關閉全域安全限制。本專案不包含安裝腳本。
+- 套件鎖定檔使用 npm 官方 registry 的下載網址與 SHA-512 完整性校驗，保留 `allow-remote=none` 即可執行 `npm ci --ignore-scripts`。請保留 optional dependencies，讓 npm 安裝對應平台的 esbuild 執行檔；不需執行相依套件的安裝腳本。若遇到 `EALLOWREMOTE` 且錯誤指向其他鏡像網址，請先確認使用最新版鎖定檔；組織若要求使用內部 registry，請依規定取得核准設定，不要關閉全域安全限制。本專案本身不包含安裝腳本。
 
 效能測試以 200 物種 × 200 特徵、100 字狀態說明執行五次；斷言至少四次符合規格中的首次檢視 5 秒、套用／轉置 2 秒及匯出 5 秒門檻。大型畫面透過 CSS 延後螢幕外資料列的排版，但 DOM 與匯出仍保留全部資料。
 

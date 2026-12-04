@@ -43,6 +43,70 @@ async function sampleLoad(page: Page): Promise<void> {
   assert.equal(await page.locator('td').count(), 1160);
 }
 
+test('difference display preserves bilingual selections and exports in both orientations', async () => {
+  const source = '#NEXUS BEGIN DATA; DIMENSIONS NTAX=3 NCHAR=4; MATRIX a 000? b 011- c 101?; END;';
+  for (const locale of ['en-US', 'zh-TW']) {
+    const { context, page, requests } = await open(locale);
+    try {
+      const toggle = page.locator('#differences-only');
+      assert.equal(await toggle.isDisabled(), true);
+      assert.equal(await toggle.innerText(), locale === 'en-US' ? 'Show differing characters only' : '僅顯示差異特徵');
+      await upload(page, source);
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+      const original = await page.locator('#table').innerHTML();
+      await page.locator('#taxa-list input[data-id="2"]').uncheck();
+      await page.locator('#characters-list input[data-id="1"]').uncheck();
+      await toggle.click();
+      await settled(page);
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('tbody tr').count(), 3);
+      assert.equal(await page.locator('td').count(), 9);
+      assert.equal(await page.locator('#pending').isVisible(), true);
+      assert.equal(await page.locator('#taxa-list input:checked').count(), 2);
+      assert.equal(await page.locator('#characters-list input:checked').count(), 3);
+      assert.equal(await page.locator('#matrix-count').innerText(), locale === 'en-US' ? '3 taxa · 3 characters' : '3 個物種 · 3 個特徵');
+      const html = await download(page, 'html', `differences-${locale}.html`);
+      assert.equal((html.match(/<td /g) ?? []).length, 12);
+      await toggle.click();
+      await settled(page);
+      assert.equal(await page.locator('#table').innerHTML(), original);
+      await toggle.click();
+      await settled(page);
+      await page.locator('#apply').click();
+      await settled(page);
+      assert.equal(await page.locator('#pending').isVisible(), false);
+      assert.equal(await page.locator('td').count(), 2);
+      assert.match(await page.locator('tbody th').innerText(), /^3\./);
+      const cells = await page.locator('td').allTextContents();
+      await page.locator('#transpose').check();
+      await settled(page);
+      assert.equal(await page.locator('tbody tr').count(), 2);
+      assert.equal(await page.locator('thead th').count(), 2);
+      assert.deepEqual(await page.locator('td').allTextContents(), cells);
+      const md = await download(page, 'md', `differences-${locale}.md`);
+      assert.equal(md.split('\n').filter(line => line.startsWith('|'))[0].split('|').length, 6);
+      assert.equal(md.split('\n').filter(line => line.startsWith('|')).length, 4);
+      await page.locator('#taxa-list input[data-id="1"]').uncheck();
+      await page.locator('#apply').click();
+      await settled(page);
+      assert.equal(await page.locator('table').count(), 0);
+      assert.match(await page.locator('#table').innerText(), locale === 'en-US' ? /No differing characters/ : /沒有差異特徵/);
+      assert.equal(await page.locator('#export-html').isEnabled(), true);
+      await upload(page, '#NEXUS BEGIN DATA; DIMENSIONS NTAX=1 NCHAR=2; MATRIX a 0; END;', 'bad.nex');
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+      await toggle.click();
+      await settled(page);
+      assert.equal(await page.locator('td').count(), 3);
+      await toggle.click();
+      await settled(page);
+      await upload(page, source);
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+      assert.equal(await page.locator('td').count(), 12);
+      assert.deepEqual(requests, []);
+    } finally { await context.close(); }
+  }
+});
+
 test('matrix focus expands the viewport and restores bilingual controls without changing data', async () => {
   for (const locale of ['en-US', 'zh-TW']) {
     const { context, page, requests } = await open(locale);

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseNexus, stateKey } from '../src/nexus.ts';
 import { detectLocale } from '../src/i18n.ts';
-import { colorMaps, project, exportHtml, exportMarkdown, exportName, htmlText, markdownText } from '../src/matrix.ts';
+import { colorMaps, differingCharacters, project, exportHtml, exportMarkdown, exportName, htmlText, markdownText } from '../src/matrix.ts';
 import { marked } from 'marked';
 
 const dataset = () => parseNexus(`#NEXUS BEGIN DATA; DIMENSIONS NTAX=4 NCHAR=3;
@@ -65,4 +65,33 @@ test('safe HTML/Markdown output preserves selection, Unicode, literals and newli
   assert.equal(htmlText(`"'&<>\n`), '&quot;&#39;&amp;&lt;&gt;<br>');
   assert.equal(markdownText('a\\b|c\n<br>'), 'a\\\\b&#124;c<br>&lt;br&gt;');
   assert.equal(exportName('a:b?.nex', true, 'html'), 'ab-matrix-transposed.html');
+});
+
+test('differing characters use selected taxa and complete states without mutating selection', () => {
+  const data = parseNexus(`#NEXUS BEGIN DATA; DIMENSIONS NTAX=4 NCHAR=7;
+    MATRIX
+    a 0?0?(01)(01)0
+    b 0-1-(10){01}0
+    c 10??(01)(01)1
+    d 0?0?(01)(01)0
+    ; END;`);
+  const selection = { taxa: [0, 1], characters: [0, 1, 2, 3, 4, 5, 6], transpose: false };
+  const before = structuredClone(selection);
+  assert.deepEqual(differingCharacters(data, selection), [2, 5]);
+  assert.deepEqual(differingCharacters(data, { ...selection, transpose: true }), [2, 5]);
+  assert.deepEqual(differingCharacters(data, { ...selection, taxa: [0, 2] }), [0, 6]);
+  assert.deepEqual(differingCharacters(data, { ...selection, taxa: [0, 3] }), []);
+  assert.deepEqual(differingCharacters(data, { ...selection, characters: [5, 0, 2] }), [5, 2]);
+  for (const taxa of [[], [0], [1]]) {
+    assert.deepEqual(differingCharacters(data, { ...selection, taxa }), []);
+  }
+  assert.deepEqual(differingCharacters(data, { ...selection, characters: [] }), []);
+  assert.deepEqual(selection, before);
+});
+
+test('difference comparison ignores custom missing and gap symbols', () => {
+  const data = parseNexus(`#NEXUS BEGIN DATA; DIMENSIONS NTAX=3 NCHAR=3;
+    FORMAT MISSING=X GAP=~;
+    MATRIX a X00 b ~X1 c 0~X; END;`);
+  assert.deepEqual(differingCharacters(data, { taxa: [0, 1, 2], characters: [0, 1, 2], transpose: false }), [2]);
 });
