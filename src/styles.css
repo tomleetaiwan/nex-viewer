@@ -63,9 +63,7 @@ button[aria-pressed="true"]:hover { background: var(--cp-accent-hover); }
 :focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 3px; }
 input[type="checkbox"] { accent-color: var(--cp-accent); width: 17px; height: 17px; flex-shrink: 0; }
 .shell { max-width: 1800px; margin: auto; padding: 24px 32px 32px; }
-.topline, .toolbar, .section-head, .stats, .actions, .masthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.topline { justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid var(--cp-border); }
-.brand { letter-spacing: .22em; font-weight: 750; color: var(--cp-accent); }
+.toolbar, .section-head, .stats, .actions, .masthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .masthead { justify-content: space-between; padding: 24px 0 20px; align-items: flex-start; }
 h1 { margin: 0 0 4px; font-size: clamp(24px, 3vw, 36px); letter-spacing: -.025em; line-height: 1.25; }
 h2 { font-size: 17px; margin: 0; } h3 { font-size: 15px; margin: 0; }

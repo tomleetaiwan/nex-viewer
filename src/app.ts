@@ -37,7 +37,6 @@ const filterMarkup = (kind: Filter) => `<section class="filter">
 </section>`;
 
 element('app').innerHTML = `<div class="shell" id="viewer">
-  <header class="topline collapsible-ui" id="app-header"><span class="brand">NEXUS / MATRIX</span></header>
   <div class="masthead collapsible-ui" id="file-controls">
     <div><h1>${text('title')}</h1><p class="subtitle">${text('subtitle')}</p></div>
     <div class="file-picker"><label class="file-button" for="file">${text('open')}</label><input id="file" type="file" accept=".nex,.nexus" aria-label="${text('choose')}"></div>
@@ -58,7 +57,7 @@ element('app').innerHTML = `<div class="shell" id="viewer">
           <label><input type="checkbox" id="transpose" disabled>${text('transpose')}</label>
           <div class="exports"><button id="export-html" disabled>${text('exportHtml')}</button><button id="export-md" disabled>${text('exportMd')}</button></div>
         </div>
-        <button id="matrix-focus" aria-expanded="true" aria-controls="app-header file-controls message summary filters matrix-actions matrix-legend">${text('maximizeMatrix')}</button>
+        <button id="matrix-focus" aria-expanded="true" aria-controls="file-controls message summary filters matrix-actions matrix-legend">${text('maximizeMatrix')}</button>
       </div>
       <div id="table" class="table-wrap" tabindex="0" role="region" aria-label="${text('matrix')}">
         <div class="empty"><div class="empty-mark" aria-hidden="true">[ · · · ]</div>${text('intro')}</div>

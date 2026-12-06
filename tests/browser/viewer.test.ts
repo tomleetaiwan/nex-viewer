@@ -111,6 +111,8 @@ test('matrix focus expands the viewport and restores bilingual controls without 
   for (const locale of ['en-US', 'zh-TW']) {
     const { context, page, requests } = await open(locale);
     try {
+      assert.equal(await page.locator('#app-header').count(), 0);
+      assert.equal(await page.locator('#viewer > :first-child').getAttribute('id'), 'file-controls');
       const toggle = page.locator('#matrix-focus');
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       await toggle.click();
@@ -139,7 +141,7 @@ test('matrix focus expands the viewport and restores bilingual controls without 
           await page.keyboard.press('Enter');
           assert.equal(await toggle.innerText(), locale === 'en-US' ? 'Show controls' : '顯示控制項');
           assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
-          for (const selector of ['#app-header', '#file-controls', '#message', '#summary', '#filters', '#matrix-actions', '#matrix-legend']) {
+          for (const selector of ['#file-controls', '#message', '#summary', '#filters', '#matrix-actions', '#matrix-legend']) {
             assert.equal(await page.locator(selector).isVisible(), false, `${selector} is collapsed`);
           }
           const dimensions = await page.evaluate(() => {
